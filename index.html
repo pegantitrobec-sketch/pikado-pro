@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="sl">
 <head>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pikado Pro Cloud & Local</title>
@@ -370,14 +371,40 @@
       localWs.onmessage = (ev) => playHit(ev.data.trim());
     }
 
+    
+
+    let mqttClient = null;
+    const MQTT_WSS_URL = "wss://broker.emqx.io:8084/mqtt"; // ali tvoj HiveMQ Cloud WSS URL
+    
     function reconnectTransport() {
       const mode = document.getElementById("modeSelect").value;
       const devId = document.getElementById("deviceIdInput").value.trim() || "TARA_01";
+    
+      if (localWs) { localWs.close(); localWs = null; }
+      if (mqttClient) { mqttClient.end(true); mqttClient = null; }
+    
       if (mode === "local") {
         connectLocalWs();
-      } else {
-        document.getElementById("log").innerText = `Oblak aktiven za temo pikado/${devId}/hits (dodaj MQTT WSS klient).`;
+        return;
       }
+    
+      const topic = `pikado/${devId}/hits`;
+      document.getElementById("log").innerText = `Povezujem na ${topic}...`;
+      mqttClient = mqtt.connect(MQTT_WSS_URL, {
+        clientId: "pikado-web-" + Math.random().toString(16).slice(2, 8),
+        clean: true
+      });
+    
+      mqttClient.on("connect", () => {
+        mqttClient.subscribe(topic);
+        document.getElementById("log").innerText = `Povezano na oblak (${topic})`;
+      });
+      mqttClient.on("message", (_t, payload) => {
+        playHit(payload.toString().trim());
+      });
+      mqttClient.on("error", () => {
+        document.getElementById("log").innerText = "Napaka MQTT povezave.";
+      });
     }
 
     function switchMode() { reconnectTransport(); }
