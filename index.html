@@ -319,25 +319,26 @@
       }
     }
 
-    function playHit(key) {
-      lastHitKey = key;
-      document.getElementById("lastTargetBox").innerText = key;
-      if (!isRecording) {
-        const b = document.getElementById("recBtn");
-        b.disabled = false;
-        b.innerText = "POSNEMI ZVOK ZA: " + key;
-      }
-      if (!audioEnabled || isRecording) return;
-      const pool = [];
-      for (const f of activeFolders) {
-        if (soundDB[f]?.[key]) pool.push({ f, url: soundDB[f][key].url });
-      }
-      if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
-      if (pool.length) {
-        const chosen = pool[Math.floor(Math.random() * pool.length)];
-        document.getElementById("log").innerText = `${key} [${chosen.f}]`;
-        currentAudio = new Audio(chosen.url);
-        currentAudio.play();
+    function playHit(target) {
+      if (!audioEnabled) return;
+      const cleanTarget = target.trim();
+      if (!cleanTarget) return;
+    
+      // Prikaži zadetek na zaslonu
+      document.getElementById("lastTargetBox").innerText = cleanTarget;
+    
+      // Če uporabljaš en skupen audio objekt:
+      // audio.pause();
+      // audio.currentTime = 0;
+      // audio.src = url;
+      // audio.play();
+    
+      // NAJBOLJŠA REŠITEV: vedno nov Audio objekt (da se lahko zvoki tudi prekrivajo ob hitrih metih)
+      const audioUrl = getAudioUrlForTarget(cleanTarget); // zamenjaj s tvojo obstoječo potjo/funkcijo za URL
+      if (audioUrl) {
+        const snd = new Audio(audioUrl);
+        snd.currentTime = 0;
+        snd.play().catch(e => console.log("Napaka pri predvajanju:", e));
       }
     }
 
