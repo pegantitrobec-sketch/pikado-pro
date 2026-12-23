@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b0e14">
+  <title>Pikado Pro</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #141923;
+      --surface-2: #1c2331;
+      --border: #2a3345;
+      --text: #f2f5fa;
+      --muted: #8b98ae;
+      --cyan: #00e5ff;
+      --green: #00e676;
+      --yellow: #ffd600;
+      --red: #ff5252;
+      --orange: #ff9100;
+      --blue: #448aff;
+      --purple: #7c4dff;
+      --drive: #0f9d58;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #161f30 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 12px 12px 86px;
+    }
+
+    /* HEADER */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 2px 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.3px;
+    }
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      max-width: 230px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #546078;
+      flex-shrink: 0;
+    }
+    .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.local { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .dot.warn { background: var(--yellow); }
+    .dot.err { background: var(--red); }
+
+    /* CARDS */
+    .card {
+      background: rgba(20, 25, 35, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* TARGET STAGE */
+    .stage {
+      text-align: center;
+      padding: 20px 14px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(160deg, #161e2e 0%, #101520 100%);
+    }
+    .stage.flash {
+      animation: hitFlash 0.45s ease-out;
+    }
+    @keyframes hitFlash {
+      0% { box-shadow: 0 0 0 0 rgba(0,229,255,0.65), inset 0 0 36px rgba(0,229,255,0.35); border-color: var(--cyan); }
+      100% { box-shadow: 0 0 0 18px rgba(0,229,255,0), inset 0 0 0 rgba(0,229,255,0); border-color: var(--border); }
+    }
+    .stage-label {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      min-height: 18px;
+    }
+    .stage-hit {
+      font-size: 56px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      line-height: 1.05;
+      margin: 6px 0;
+      color: #fff;
+      text-shadow: 0 0 24px rgba(0,229,255,0.28);
+    }
+    .stage-sub {
+      font-size: 14px;
+      color: var(--yellow);
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    /* BUTTONS & INPUTS */
+    button, label.btn, a.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      color: #05070a;
+      background: var(--green);
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active, label.btn:active, a.btn:active { transform: scale(0.98); opacity: 0.9; }
+    button:disabled { background: #262e3d; color: #67748b; cursor: not-allowed; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-drive { background: var(--drive); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-sm {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+    .btn-icon {
+      width: auto;
+      padding: 7px 10px;
+      font-size: 14px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-icon.danger { color: var(--red); }
+    .btn-icon.play { color: var(--green); }
+    #recBtn.recording {
+      background: var(--orange);
+      color: #000;
+      animation: recPulse 1s infinite;
+    }
+    @keyframes recPulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+
+    input[type="file"] { display: none; }
+    input[type="text"], input[type="url"], select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f141e;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="url"]:focus, select:focus {
+      border-color: var(--cyan);
+    }
+    input[type="range"] { accent-color: var(--cyan); width: 100%; }
+
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { min-width: 0; }
+    .stack { display: flex; flex-direction: column; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* CHIPS / PILLS */
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      width: auto;
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .chip.on {
+      background: rgba(0, 230, 118, 0.16);
+      color: var(--green);
+      border-color: var(--green);
+    }
+    .chip.hit {
+      background: rgba(0, 229, 255, 0.12);
+      color: var(--cyan);
+      border-color: rgba(0, 229, 255, 0.35);
+      padding: 6px 11px;
+      font-size: 12px;
+    }
+
+    /* AUDIO CONTROL BAR */
+    .audio-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .audio-bar .vol-wrap { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+    .sound-unlocked #unlockWrap { display: none; }
+    #audioBarWrap { display: none; }
+    .sound-unlocked #audioBarWrap { display: block; }
+
+    /* CHALLENGE MODE */
+    .challenge-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #101622;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    .challenge-target { font-size: 18px; font-weight: 800; color: var(--yellow); }
+
+    /* FOLDER / SOUND LIST */
+    .folder-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      margin-bottom: 6px;
+      border: 1px solid transparent;
+    }
+    .folder-row.active { border-color: rgba(0,230,118,0.45); }
+    .folder-row label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      flex: 1;
+      text-align: left;
+    }
+    .folder-row input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--green); }
+    .sound-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 6px;
+      border-bottom: 1px solid #222a3a;
+    }
+    .sound-item:last-child { border-bottom: none; }
+    .sound-meta { text-align: left; min-width: 0; flex: 1; }
+    .sound-key { font-weight: 800; font-size: 14px; color: #fff; }
+    .sound-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .badge.open { background: rgba(0,230,118,0.16); color: var(--green); }
+    .badge.lock { background: rgba(255,145,0,0.16); color: var(--orange); }
+
+    /* ALERTS / HINTS */
+    .hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+    .warn {
+      background: rgba(255, 145, 0, 0.12);
+      border: 1px solid rgba(255, 145, 0, 0.45);
+      color: #ffd180;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.4;
+      margin-top: 8px;
+      display: none;
+    }
+    .warn a { color: var(--cyan); font-weight: 700; }
+    .err-box {
+      background: rgba(255, 82, 82, 0.12);
+      border: 1px solid rgba(255, 82, 82, 0.45);
+      color: #ff9e9e;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.4;
+      margin-top: 8px;
+      display: none;
+    }
+
+    /* TABS */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(11, 14, 20, 0.96);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      display: flex;
+      justify-content: center;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+    .bottom-nav-inner {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      width: 100%;
+      max-width: 540px;
+    }
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 8px 4px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-btn span.ico { font-size: 18px; line-height: 1; }
+    .nav-btn.active {
+      background: rgba(0, 229, 255, 0.13);
+      color: var(--cyan);
+    }
+
+    /* QR BOX */
+    .qr-preview {
+      background: #fff;
+      padding: 10px;
+      border-radius: 12px;
+      display: inline-block;
+      margin: 8px auto 4px;
+    }
+    .qr-preview img { display: block; width: 170px; height: 170px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; word-break: break-all; }
+    details summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--muted); padding: 4px 0; }
+    .diag-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 12px;
+      font-size: 12px;
+      margin-top: 8px;
+      text-align: left;
+    }
+    .diag-grid b { color: var(--muted); }
+    .toast {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1d2738;
+      border: 1px solid var(--cyan);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      max-width: 92vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app">
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="brand">🎯 Pikado Pro</div>
+      <div class="conn-pill" id="connPill" title="Stanje povezave">
+        <span class="dot" id="connDot"></span>
+        <span id="connText">Zaganjam...</span>
+      </div>
+    </div>
+
+    <!-- ================= TAB 1: IGRA ================= -->
+    <section id="tab-play" class="tab-panel active">
+      <div class="card stage" id="hitStage">
+        <div class="stage-label" id="stageLabel">ČAKAM ZADETEK</div>
+        <div class="stage-hit" id="stageHit">—</div>
+        <div class="stage-sub" id="stageSub">Povezava se vzpostavi samodejno.</div>
+      </div>
+
+      <div id="mixedWarn" class="warn">
+        ⚠️ Na <b>https://</b> strani brskalnik blokira neposredni <code>ws://192.168.4.1:81/</code>.<br>
+        Če si na Wi-Fi <b>Pikado</b> (geslo <code>12345678</code>), odpri: <a href="http://192.168.4.1/">http://192.168.4.1/</a>
+      </div>
+
+      <div class="card">
+        <div id="unlockWrap">
+          <button id="unlockBtn" onclick="unlockAudio()">🔊 VKLOP ZVOKA (1 klik)</button>
+          <div class="hint" style="text-align:center;">Brskalnik dovoli samodejno predvajanje šele po prvem dotiku. Zadetki se vidijo že takoj!</div>
+        </div>
+        <div id="audioBarWrap">
+          <div class="audio-bar">
+            <button class="btn-icon" id="muteBtn" onclick="toggleMute()" title="Utišaj">🔊</button>
+            <div class="vol-wrap">
+              <input type="range" id="volSlider" min="0" max="1" step="0.05" value="1" oninput="setVolume(this.value)">
+              <span id="volText">100%</span>
+            </div>
+            <button class="btn-icon" id="overlapBtn" onclick="toggleOverlap()" title="Način predvajanja">✂️</button>
+          </div>
+          <div class="hint" id="overlapHint" style="margin-top:6px;">Način: <b>Prekini prejšnji zvok</b> (tapni ✂️ za prekrivanje).</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>📁 Aktivne mape (Random Mix)</span>
+          <button class="btn-sm btn-secondary" onclick="switchTab('sounds')">Uredi</button>
+        </h2>
+        <div class="chips" id="playFolderChips"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>🕒 Zadnji zadetki</span>
+          <button class="btn-sm btn-secondary" onclick="simulateHit()">🎯 Test</button>
+        </h2>
+        <div class="chips" id="recentHits">
+          <span class="hint" style="margin:0;">Še ni zadetkov v tej seji.</span>
+        </div>
+
+        <div class="challenge-box">
+          <div style="text-align:left;">
+            <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;">Mini izziv</div>
+            <div id="challengeText" class="challenge-target">Izključen</div>
+          </div>
+          <div class="row">
+            <span id="streakBadge" class="badge">🔥 0</span>
+            <button class="btn-sm btn-secondary" id="challengeBtn" onclick="toggleChallenge()">Vklopi</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: ZVOKI ================= -->
+    <section id="tab-sounds" class="tab-panel">
+      <div class="card">
+        <h2>🎙️ Hitro snemanje</h2>
+        <div class="stack">
+          <div class="row">
+            <select id="recordFolderSelect" onchange="renderSoundsTab()"></select>
+            <span id="lockBadge" class="badge open" style="white-space:nowrap;">🔓 Odklenjeno</span>
+          </div>
+
+          <div class="row">
+            <input type="text" id="targetKeyInput" placeholder="Koda polja (npr. 1-18)" oninput="syncTargetKey(this.value)">
+            <button class="btn-sm btn-secondary" onclick="useLastHit()">Zadnji</button>
+          </div>
+
+          <div class="row">
+            <input type="text" id="targetLabelInput" placeholder="Ime polja (neobvezno, npr. Double 1)" onchange="saveLabelForCurrentKey(this.value)">
+          </div>
+
+          <div class="chips" id="quickKeyChips"></div>
+
+          <button id="recBtn" class="btn-red" onclick="toggleRecording()">🎙️ POSNEMI ZVOK</button>
+          <div id="recError" class="err-box"></div>
+          <div id="webviewWarn" class="warn">
+            ⚠️ Kaže, da uporabljaš vgrajen brskalnik znotraj druge aplikacije (Messenger/QR/GitHub), ki pogosto blokira mikrofon. Odpri stran v <b>Chrome</b> ali <b>Safari</b>!
+          </div>
+          <div class="hint" id="micEnvHint">Na <b>https://</b> mikrofon deluje brez opozoril. Če gumb javi napako, preveri dovoljenje za mikrofon v ikoni ob naslovu.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📁 Mape (Profili)</h2>
+        <div id="folderManagerList"></div>
+        <div class="row" style="margin-top:8px;">
+          <input type="text" id="newFolderName" placeholder="Ime nove mape (npr. Peter)">
+          <button class="btn-sm" onclick="createNewFolder()">+ Dodaj</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span id="soundListTitle">Posnetki</span>
+          <label class="btn btn-sm btn-secondary" style="margin:0;">
+            📂 + MP3/WAV
+            <input type="file" accept="audio/*" multiple onchange="loadAudioFiles(this.files); this.value='';">
+          </label>
+        </h2>
+        <div id="soundList"></div>
+        <div class="hint">Brisanje je dovoljeno <b>samo</b> v mapi, ki je obkljukana (aktivna). Tako preprečiš pomotoma izbris.</div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: DELJENJE & NASTAVITVE ================= -->
+    <section id="tab-share" class="tab-panel">
+      <div class="card">
+        <h2>⚙️ Povezava s tarčo</h2>
+        <div class="stack">
+          <div class="grid-2">
+            <div>
+              <div class="hint" style="margin:0 0 4px;">Način</div>
+              <select id="modeSelect" onchange="onSettingsChange()">
+                <option value="cloud">Oblak (Firebase / 4G/5G)</option>
+                <option value="local">Local (192.168.4.1)</option>
+              </select>
+            </div>
+            <div>
+              <div class="hint" style="margin:0 0 4px;">ID tarče</div>
+              <input type="text" id="deviceIdInput" value="TARA_01" onchange="onSettingsChange()">
+            </div>
+          </div>
+          <div class="grid-2">
+            <button class="btn-secondary" onclick="reconnectNow()">🔄 Ponovno poveži</button>
+            <button class="btn-secondary" onclick="simulateHit()">🎯 Test zadetka</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📦 Offline ZIP &amp; Google Drive</h2>
+        <div class="stack">
+          <button class="btn-blue" onclick="exportCheckedFoldersZip()">⬇️ Izvozi označene mape kot ZIP</button>
+          <div class="grid-2">
+            <label class="btn btn-purple">
+              ⬆️ Uvozi ZIP
+              <input type="file" accept=".zip,application/zip" onchange="importZipFile(this.files[0]); this.value='';">
+            </label>
+            <label class="btn btn-secondary">
+              📂 Uvozi MP3/WAV
+              <input type="file" accept="audio/*" multiple onchange="loadAudioFiles(this.files); this.value='';">
+            </label>
+          </div>
+          <a class="btn btn-drive" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">☁️ Odpri Google Drive</a>
+          <div class="hint">Deluje 100% brez interneta! Pri več obkljukanih mapah nastane <code>Pikado_Mape.zip</code> s podmapami. Zraven se shranijo tudi imena polj (<code>labels.json</code>).</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📱 Povezava &amp; QR koda za prijatelje</h2>
+        <div class="stack">
+          <input type="url" id="qrZipInput" placeholder="Neobvezno: URL do .zip ali Google Drive ID" oninput="updateShareLink()">
+          <div class="mono" id="shareUrlBox" style="background:#0f141e;padding:10px;border-radius:10px;border:1px solid var(--border);text-align:left;"></div>
+          <div class="grid-2">
+            <button class="btn-secondary" onclick="copyShareUrl()">📋 Kopiraj povezavo</button>
+            <button class="btn-secondary" onclick="toggleQrPreview()">🖼️ Prikaži QR</button>
+          </div>
+          <div id="qrWrap" style="display:none;text-align:center;">
+            <div class="qr-preview"><img id="qrImg" alt="QR koda"></div>
+            <div class="hint">Sliko shrani (dolgi pritisk) ali natisni in nalepi ob tarčo.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <details>
+          <summary>🛠️ Diagnostika sistema</summary>
+          <div class="diag-grid" id="diagGrid"></div>
+          <div class="grid-2" style="margin-top:10px;">
+            <button class="btn-sm btn-secondary" onclick="pingFirebase()">📡 Test Firebase ping</button>
+            <button class="btn-sm btn-secondary" onclick="testMicPermission()">🎤 Preveri mikrofon</button>
+          </div>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" id="nav-play" onclick="switchTab('play')"><span class="ico">🎯</span><span>Igra</span></button>
+      <button class="nav-btn" id="nav-sounds" onclick="switchTab('sounds')"><span class="ico">🎙️</span><span>Zvoki</span></button>
+      <button class="nav-btn" id="nav-share" onclick="switchTab('share')"><span class="ico">📦</span><span>Deljenje</span></button>
+    </div>
+  </nav>
+
+  <script>
+    // =====================================================
+    // NASTAVITVE — Firebase mora biti enak kot v esp_pikado.ino
+    // =====================================================
+    const FIREBASE_DB = "https://pikado-pro-default-rtdb.europe-west1.firebasedatabase.app";
+    const DB_NAME = "PikadoProV2DB";
+    const LEGACY_DB_NAME = "PikadoCloudDB";
+    const STORE_NAME = "audio_entries";
+    const SETTINGS_KEY = "pikado_pro_settings_v2";
+
+    // Trajne nastavitve (localStorage)
+    const defaultSettings = {
+      deviceId: "TARA_01",
+      mode: "cloud",
+      activeFolders: ["Privzeta"],
+      selectedFolder: "Privzeta",
+      volume: 1,
+      muted: false,
+      overlap: false,
+      labels: { "1-18": "Double 1" }
+    };
+    let settings = loadSettings();
+
+    // Stanje
+    let soundDB = { "Privzeta": {} }; // soundDB[folder][key] = { url, blob, ext, buffer }
+    let activeFolders = new Set(settings.activeFolders.length ? settings.activeFolders : ["Privzeta"]);
+    let audioCtx = null;
+    let gainNode = null;
+    let activeSources = [];
+    let currentHtmlAudio = null;
+    let audioUnlocked = false;
+
+    let lastHitKey = null;
+    let recentHits = [];
+    let challengeActive = false;
+    let challengeTarget = null;
+    let challengeStreak = 0;
+
+    // Snemanje
+    let mediaRecorder = null;
+    let recStream = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let recTimer = null;
+    let recStartMs = 0;
+    let recordingForKey = null;
+    let recordingFolder = null;
+
+    // Povezava
+    let firebaseEs = null;
+    let firebasePollTimer = null;
+    let firebaseReconnectTimer = null;
+    let localWs = null;
+    let localWsTimer = null;
+    let lastSeenTs = null;
+    let lastSeenN = null;
+    let isInitialCloudSync = true;
+    let cloudData = {};
+    let transportState = "idle";
+    let lastPingMs = null;
+
+    // =====================================================
+    // POMOŽNE FUNKCIJE
+    // =====================================================
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (!raw) return { ...defaultSettings, labels: { ...defaultSettings.labels } };
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultSettings,
+          ...parsed,
+          activeFolders: Array.isArray(parsed.activeFolders) ? parsed.activeFolders : ["Privzeta"],
+          labels: { ...defaultSettings.labels, ...(parsed.labels || {}) }
+        };
+      } catch (_) {
+        return { ...defaultSettings, labels: { ...defaultSettings.labels } };
+      }
+    }
+
+    function saveSettings() {
+      settings.activeFolders = Array.from(activeFolders);
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {}
+    }
+
+    let toastTimer = null;
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function setConn(kind, text) {
+      document.getElementById("connDot").className = "dot " + (kind || "");
+      document.getElementById("connText").textContent = text;
+      transportState = text;
+      renderDiag();
+    }
+
+    function getExtFromName(name) {
+      const m = /\.([a-zA-Z0-9]+)$/.exec(name || "");
+      return m ? m[1].toLowerCase() : "webm";
+    }
+    function guessExt(mime) {
+      const m = (mime || "").toLowerCase();
+      if (m.includes("mp4") || m.includes("m4a") || m.includes("aac")) return "m4a";
+      if (m.includes("mp3") || m.includes("mpeg")) return "mp3";
+      if (m.includes("wav")) return "wav";
+      if (m.includes("ogg")) return "ogg";
+      return "webm";
+    }
+    function guessMimeFromName(name) {
+      const n = (name || "").toLowerCase();
+      if (n.endsWith(".mp3")) return "audio/mpeg";
+      if (n.endsWith(".wav")) return "audio/wav";
+      if (n.endsWith(".ogg")) return "audio/ogg";
+      if (n.endsWith(".m4a") || n.endsWith(".mp4")) return "audio/mp4";
+      return "audio/webm";
+    }
+
+    function isLikelyInAppBrowser() {
+      const ua = navigator.userAgent || "";
+      return /FBAN|FBAV|Instagram|Line\/|MicroMessenger|wv\)|; wv/i.test(ua);
+    }
+
+    function switchTab(tab) {
+      for (const name of ["play", "sounds", "share"]) {
+        document.getElementById("tab-" + name).classList.toggle("active", name === tab);
+        document.getElementById("nav-" + name).classList.toggle("active", name === tab);
+      }
+      if (tab === "sounds") renderSoundsTab();
+      if (tab === "share") { updateShareLink(); renderDiag(); }
+    }
+
+    // =====================================================
+    // WEB AUDIO API (ULTRA-NIZKA LATENCA < 5 ms!)
+    // =====================================================
+    function ensureAudioCtx() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) {
+        audioCtx = new AC();
+        gainNode = audioCtx.createGain();
+        gainNode.gain.value = settings.muted ? 0 : settings.volume;
+        gainNode.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function unlockAudio() {
+      const ctx = ensureAudioCtx();
+      if (ctx) {
+        // Kratek tihi zvok za zanesljiv odklep na iOS/Android
+        try {
+          const buf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start(0);
+        } catch (_) {}
+      }
+      audioUnlocked = true;
+      document.body.classList.add("sound-unlocked");
+      toast("🔊 Zvok aktiven (nizka latenca)");
+      // Pred-dekodiraj vse shranjene zvoke v RAM za takojšnje predvajanje
+      decodeAllBuffers();
+    }
+
+    async function decodeIntoEntry(entry) {
+      if (!audioCtx || !entry || entry.buffer || entry.decodeFailed) return;
+      try {
+        const ab = await entry.blob.arrayBuffer();
+        entry.buffer = await audioCtx.decodeAudioData(ab.slice(0));
+      } catch (_) {
+        entry.decodeFailed = true;
+      }
+    }
+
+    function decodeAllBuffers() {
+      if (!audioCtx) return;
+      for (const f of Object.keys(soundDB)) {
+        for (const k of Object.keys(soundDB[f])) {
+          decodeIntoEntry(soundDB[f][k]);
+        }
+      }
+    }
+
+    function stopAllAudio() {
+      for (const s of activeSources) {
+        try { s.stop(0); } catch (_) {}
+      }
+      activeSources = [];
+      if (currentHtmlAudio) {
+        try { currentHtmlAudio.pause(); currentHtmlAudio.currentTime = 0; } catch (_) {}
+        currentHtmlAudio = null;
+      }
+    }
+
+    function playEntry(entry) {
+      if (!entry) return;
+      const ctx = ensureAudioCtx();
+      if (!settings.overlap) stopAllAudio();
+
+      if (ctx && entry.buffer) {
+        try {
+          const src = ctx.createBufferSource();
+          src.buffer = entry.buffer;
+          src.connect(gainNode);
+          src.onended = () => {
+            activeSources = activeSources.filter(x => x !== src);
+          };
+          activeSources.push(src);
+          src.start(0);
+          return;
+        } catch (_) {}
+      }
+      // Fallback na HTML5 Audio (in sproži dekodiranje za naslednjič)
+      decodeIntoEntry(entry);
+      const a = new Audio(entry.url);
+      a.volume = settings.muted ? 0 : settings.volume;
+      currentHtmlAudio = a;
+      a.play().catch((err) => {
+        if (!audioUnlocked) toast("Tapni 🔊 VKLOP ZVOKA");
+        else console.warn("Play error:", err);
+      });
+    }
+
+    function setVolume(v) {
+      settings.volume = parseFloat(v);
+      settings.muted = settings.volume === 0;
+      if (gainNode) gainNode.gain.value = settings.muted ? 0 : settings.volume;
+      document.getElementById("volText").textContent = Math.round(settings.volume * 100) + "%";
+      document.getElementById("muteBtn").textContent = settings.muted ? "🔇" : "🔊";
+      saveSettings();
+    }
+
+    function toggleMute() {
+      settings.muted = !settings.muted;
+      if (gainNode) gainNode.gain.value = settings.muted ? 0 : settings.volume;
+      document.getElementById("muteBtn").textContent = settings.muted ? "🔇" : "🔊";
+      saveSettings();
+    }
+
+    function toggleOverlap() {
+      settings.overlap = !settings.overlap;
+      document.getElementById("overlapBtn").textContent = settings.overlap ? "🎶" : "✂️";
+      document.getElementById("overlapHint").innerHTML = settings.overlap
+        ? "Način: <b>Prekrivanje zvokov</b> (več zvokov hkrati)."
+        : "Način: <b>Prekini prejšnji zvok</b> (tapni ✂️ za prekrivanje).";
+      saveSettings();
+    }
+
+    // Prvi dotik kjerkoli tiho odklene avdio za čim manjši zamik
+    document.addEventListener("pointerdown", function firstTap() {
+      if (!audioUnlocked) unlockAudio();
+    }, { once: true, passive: true });
+
+    // =====================================================
+    // INDEXEDDB + samodejna migracija iz stare baze
+    // =====================================================
+    function openDB(name = DB_NAME) {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("No IndexedDB"));
+        const req = indexedDB.open(name, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveEntry(folder, key, blob, ext) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put({ folder, key, blob, ext: ext || guessExt(blob.type) }, folder + "::" + key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function deleteEntry(folder, key) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(folder + "::" + key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadAllFromStore(name) {
+      const db = await openDB(name);
+      return new Promise((resolve) => {
+        if (!db.objectStoreNames.contains(STORE_NAME)) return resolve([]);
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    async function loadDB() {
+      try {
+        let items = await loadAllFromStore(DB_NAME);
+        // Če je nova baza prazna, poskusi uvoziti iz stare PikadoCloudDB
+        if (!items.length) {
+          try {
+            const legacy = await loadAllFromStore(LEGACY_DB_NAME);
+            if (legacy.length) {
+              for (const it of legacy) {
+                await saveEntry(it.folder, it.key, it.blob, it.ext || guessExt(it.blob?.type));
+              }
+              items = legacy;
+              toast(`Prenesenih ${legacy.length} starih zvokov ✅`);
+            }
+          } catch (_) {}
+        }
+        for (const it of items) {
+          if (!soundDB[it.folder]) soundDB[it.folder] = {};
+          soundDB[it.folder][it.key] = {
+            url: URL.createObjectURL(it.blob),
+            blob: it.blob,
+            ext: it.ext || guessExt(it.blob?.type),
+            buffer: null,
+            decodeFailed: false
+          };
+        }
+        // Ohrani samo aktivne mape, ki obstajajo
+        const kept = new Set();
+        for (const f of activeFolders) if (soundDB[f]) kept.add(f);
+        if (!kept.size) kept.add("Privzeta");
+        activeFolders = kept;
+      } catch (e) {
+        console.warn("IndexedDB error:", e);
+      }
+      renderPlayFolderChips();
+      renderSoundsTab();
+    }
+
+    // =====================================================
+    // ZADETEK / IGRALNA LOGIKA
+    // =====================================================
+    function formatTargetName(key) {
+      return settings.labels?.[key] || "";
+    }
+
+    function playHit(key, opts = {}) {
+      key = String(key || "").trim();
+      if (!key) return;
+      lastHitKey = key;
+
+      // Posodobi seznam zadnjih zadetkov
+      if (!opts.skipHistory) {
+        recentHits = [key, ...recentHits.filter(x => x !== key)].slice(0, 6);
+        renderRecentHits();
+      }
+
+      // Posodobi studio input (če uporabnik trenutno ne snema)
+      if (!isRecording) {
+        const inp = document.getElementById("targetKeyInput");
+        if (inp) inp.value = key;
+        const lbl = document.getElementById("targetLabelInput");
+        if (lbl) lbl.value = formatTargetName(key);
+        const rb = document.getElementById("recBtn");
+        if (rb) rb.textContent = `🎙️ POSNEMI ZVOK ZA: ${key}`;
+      }
+
+      // Animirani prikaz zadetka
+      const friendly = formatTargetName(key);
+      document.getElementById("stageLabel").textContent = friendly ? friendly.toUpperCase() : "ZADETEK";
+      document.getElementById("stageHit").textContent = key;
+      const stage = document.getElementById("hitStage");
+      stage.classList.remove("flash");
+      void stage.offsetWidth;
+      stage.classList.add("flash");
+
+      // Mini izziv
+      if (challengeActive && challengeTarget === key && !opts.isTest) {
+        challengeStreak++;
+        document.getElementById("streakBadge").textContent = `🔥 ${challengeStreak}`;
+        toast(`🎉 BRAVO! Zadel si ${friendly || key}!`);
+        pickNextChallenge();
+      }
+
+      // Predvajaj zvok (Random Mix med aktivnimi mapami)
+      if (isRecording) return;
+      const pool = [];
+      for (const f of activeFolders) {
+        if (soundDB[f]?.[key]) pool.push({ f, entry: soundDB[f][key] });
+      }
+      if (pool.length) {
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        document.getElementById("stageSub").textContent = `🔊 ${chosen.f}` + (opts.latencyMs ? ` • ${opts.latencyMs} ms` : "");
+        if (audioUnlocked) playEntry(chosen.entry);
+      } else {
+        document.getElementById("stageSub").textContent = "Brez zvoka — tapni 'Zvoki' za snemanje";
+      }
+      renderDiag();
+    }
+
+    function simulateHit() {
+      const k = lastHitKey || "1-18";
+      playHit(k, { isTest: true });
+      toast(`Test zadetka: ${k}`);
+    }
+
+    function renderRecentHits() {
+      const wrap = document.getElementById("recentHits");
+      wrap.innerHTML = "";
+      if (!recentHits.length) {
+        const s = document.createElement("span");
+        s.className = "hint";
+        s.style.margin = "0";
+        s.textContent = "Še ni zadetkov v tej seji.";
+        wrap.appendChild(s);
+        return;
+      }
+      for (const k of recentHits) {
+        const b = document.createElement("button");
+        b.className = "chip hit";
+        const lbl = formatTargetName(k);
+        b.textContent = lbl ? `${k} • ${lbl}` : k;
+        b.onclick = () => playHit(k, { skipHistory: true, isTest: true });
+        wrap.appendChild(b);
+      }
+    }
+
+    function getAllKnownKeys() {
+      const s = new Set(Object.keys(settings.labels || {}));
+      for (const f of Object.keys(soundDB)) {
+        for (const k of Object.keys(soundDB[f])) s.add(k);
+      }
+      s.add("1-18");
+      return Array.from(s).sort();
+    }
+
+    function pickNextChallenge() {
+      const keys = getAllKnownKeys();
+      if (!keys.length) return;
+      const pool = keys.length > 1 ? keys.filter(k => k !== challengeTarget) : keys;
+      challengeTarget = pool[Math.floor(Math.random() * pool.length)];
+      const lbl = formatTargetName(challengeTarget);
+      document.getElementById("challengeText").textContent = lbl ? `${challengeTarget} (${lbl})` : challengeTarget;
+    }
+
+    function toggleChallenge() {
+      challengeActive = !challengeActive;
+      document.getElementById("challengeBtn").textContent = challengeActive ? "Izklopi" : "Vklopi";
+      if (challengeActive) {
+        challengeStreak = 0;
+        document.getElementById("streakBadge").textContent = "🔥 0";
+        pickNextChallenge();
+      } else {
+        challengeTarget = null;
+        document.getElementById("challengeText").textContent = "Izključen";
+      }
+    }
+
+    // =====================================================
+    // MAPE IN SNEMANJE (TAB 2)
+    // =====================================================
+    function renderPlayFolderChips() {
+      const wrap = document.getElementById("playFolderChips");
+      wrap.innerHTML = "";
+      for (const f of Object.keys(soundDB)) {
+        const cnt = Object.keys(soundDB[f]).length;
+        const b = document.createElement("button");
+        b.className = "chip" + (activeFolders.has(f) ? " on" : "");
+        b.textContent = `${activeFolders.has(f) ? "✓ " : ""}${f} (${cnt})`;
+        b.onclick = () => {
+          if (activeFolders.has(f)) activeFolders.delete(f);
+          else activeFolders.add(f);
+          saveSettings();
+          renderPlayFolderChips();
+          renderSoundsTab();
+        };
+        wrap.appendChild(b);
+      }
+    }
+
+    function syncTargetKey(val) {
+      const k = val.trim();
+      document.getElementById("targetLabelInput").value = k ? formatTargetName(k) : "";
+      if (!isRecording) {
+        document.getElementById("recBtn").textContent = k ? `🎙️ POSNEMI ZVOK ZA: ${k}` : "🎙️ POSNEMI ZVOK";
+      }
+    }
+
+    function useLastHit() {
+      if (!lastHitKey) return toast("Najprej zadeni tarčo!");
+      document.getElementById("targetKeyInput").value = lastHitKey;
+      syncTargetKey(lastHitKey);
+    }
+
+    function saveLabelForCurrentKey(val) {
+      const k = document.getElementById("targetKeyInput").value.trim();
+      if (!k) return;
+      const clean = val.trim();
+      if (clean) settings.labels[k] = clean;
+      else delete settings.labels[k];
+      saveSettings();
+      renderRecentHits();
+      renderSoundsTab();
+      toast(`Ime shranjeno: ${k} → ${clean || "(odstranjeno)"}`);
+    }
+
+    function createNewFolder() {
+      const inp = document.getElementById("newFolderName");
+      const name = inp.value.trim().replace(/[^a-zA-Z0-9čšžČŠŽ _-]/g, "");
+      if (!name) return;
+      if (!soundDB[name]) soundDB[name] = {};
+      activeFolders.add(name);
+      settings.selectedFolder = name;
+      inp.value = "";
+      saveSettings();
+      renderPlayFolderChips();
+      renderSoundsTab();
+      toast(`Mapa '${name}' ustvarjena`);
+    }
+
+    async function deleteFolder(folder) {
+      if (folder === "Privzeta") return;
+      if (!confirm(`Izbrišem mapo '${folder}' in vse posnetke v njej?`)) return;
+      for (const k of Object.keys(soundDB[folder] || {})) {
+        if (soundDB[folder][k]?.url) URL.revokeObjectURL(soundDB[folder][k].url);
+        await deleteEntry(folder, k);
+      }
+      delete soundDB[folder];
+      activeFolders.delete(folder);
+      if (!soundDB[settings.selectedFolder]) settings.selectedFolder = "Privzeta";
+      saveSettings();
+      renderPlayFolderChips();
+      renderSoundsTab();
+    }
+
+    function renderSoundsTab() {
+      // Folder select
+      const sel = document.getElementById("recordFolderSelect");
+      const curSel = sel.value || settings.selectedFolder || "Privzeta";
+      sel.innerHTML = "";
+      for (const f of Object.keys(soundDB)) {
+        const o = document.createElement("option");
+        o.value = f;
+        o.textContent = f;
+        sel.appendChild(o);
+      }
+      const chosenFolder = soundDB[curSel] ? curSel : "Privzeta";
+      sel.value = chosenFolder;
+      settings.selectedFolder = chosenFolder;
+
+      // Lock badge
+      const unlocked = activeFolders.has(chosenFolder);
+      const badge = document.getElementById("lockBadge");
+      badge.className = "badge " + (unlocked ? "open" : "lock");
+      badge.textContent = unlocked ? "🔓 Odklenjeno" : "🔒 Zaklenjeno";
+
+      // Quick key chips
+      const qk = document.getElementById("quickKeyChips");
+      qk.innerHTML = "";
+      const suggestions = Array.from(new Set([lastHitKey, "1-18", "11-17"].filter(Boolean)));
+      for (const k of suggestions) {
+        const c = document.createElement("button");
+        c.className = "chip hit";
+        const lbl = formatTargetName(k);
+        c.textContent = lbl ? `${k} (${lbl})` : k;
+        c.onclick = () => {
+          document.getElementById("targetKeyInput").value = k;
+          syncTargetKey(k);
+        };
+        qk.appendChild(c);
+      }
+
+      // Folder manager list
+      const fm = document.getElementById("folderManagerList");
+      fm.innerHTML = "";
+      for (const f of Object.keys(soundDB)) {
+        const cnt = Object.keys(soundDB[f]).length;
+        const row = document.createElement("div");
+        row.className = "folder-row" + (activeFolders.has(f) ? " active" : "");
+
+        const lbl = document.createElement("label");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = activeFolders.has(f);
+        cb.onchange = () => {
+          if (cb.checked) activeFolders.add(f);
+          else activeFolders.delete(f);
+          saveSettings();
+          renderPlayFolderChips();
+          renderSoundsTab();
+        };
+        const sp = document.createElement("span");
+        sp.textContent = `${f} (${cnt} zvokov)`;
+        lbl.appendChild(cb);
+        lbl.appendChild(sp);
+        row.appendChild(lbl);
+
+        if (f !== "Privzeta") {
+          const del = document.createElement("button");
+          del.className = "btn-icon danger";
+          del.textContent = "🗑️";
+          del.title = "Izbriši mapo";
+          del.onclick = () => deleteFolder(f);
+          row.appendChild(del);
+        }
+        fm.appendChild(row);
+      }
+
+      // Sound list for selected folder
+      document.getElementById("soundListTitle").textContent = `Posnetki v '${chosenFolder}'`;
+      const sl = document.getElementById("soundList");
+      sl.innerHTML = "";
+      const entries = soundDB[chosenFolder] || {};
+      const keys = Object.keys(entries).sort();
+      if (!keys.length) {
+        const p = document.createElement("div");
+        p.className = "hint";
+        p.style.margin = "4px 0";
+        p.textContent = `V mapi '${chosenFolder}' še ni posnetkov.`;
+        sl.appendChild(p);
+        return;
+      }
+
+      for (const k of keys) {
+        const item = entries[k];
+        const row = document.createElement("div");
+        row.className = "sound-item";
+
+        const meta = document.createElement("div");
+        meta.className = "sound-meta";
+        const keyEl = document.createElement("div");
+        keyEl.className = "sound-key";
+        keyEl.textContent = k;
+        const subEl = document.createElement("div");
+        subEl.className = "sound-sub";
+        const lbl = formatTargetName(k);
+        subEl.textContent = (lbl ? lbl + " • " : "") + (item.ext || "webm").toUpperCase();
+        meta.appendChild(keyEl);
+        meta.appendChild(subEl);
+        row.appendChild(meta);
+
+        const acts = document.createElement("div");
+        acts.className = "row";
+
+        const playBtn = document.createElement("button");
+        playBtn.className = "btn-icon play";
+        playBtn.textContent = "▶️";
+        playBtn.onclick = () => {
+          ensureAudioCtx();
+          playEntry(item);
+        };
+        acts.appendChild(playBtn);
+
+        const reRec = document.createElement("button");
+        reRec.className = "btn-icon";
+        reRec.textContent = "🎙️";
+        reRec.title = "Ponovno posnemi";
+        reRec.onclick = () => {
+          document.getElementById("targetKeyInput").value = k;
+          syncTargetKey(k);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+        acts.appendChild(reRec);
+
+        if (unlocked) {
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn-icon danger";
+          delBtn.textContent = "🗑️";
+          delBtn.title = "Izbriši posnetek";
+          delBtn.onclick = async () => {
+            if (soundDB[chosenFolder]?.[k]?.url) URL.revokeObjectURL(soundDB[chosenFolder][k].url);
+            delete soundDB[chosenFolder][k];
+            await deleteEntry(chosenFolder, k);
+            renderPlayFolderChips();
+            renderSoundsTab();
+          };
+          acts.appendChild(delBtn);
+        } else {
+          const lock = document.createElement("span");
+          lock.textContent = "🔒";
+          lock.style.padding = "0 6px";
+          acts.appendChild(lock);
+        }
+
+        row.appendChild(acts);
+        sl.appendChild(row);
+      }
+    }
+
+    // Robustno snemanje z mikrofonom
+    function showRecError(msg) {
+      const box = document.getElementById("recError");
+      box.textContent = msg;
+      box.style.display = "block";
+    }
+    function hideRecError() {
+      document.getElementById("recError").style.display = "none";
+    }
+
+    function createMediaRecorderSafe(stream) {
+      const candidates = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/mp4",
+        "audio/ogg;codecs=opus",
+        "audio/ogg"
+      ];
+      if (typeof MediaRecorder === "undefined") {
+        throw new Error("Brskalnik ne podpira MediaRecorder snemanja.");
+      }
+      for (const mime of candidates) {
+        try {
+          if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(mime)) {
+            return { recorder: new MediaRecorder(stream, { mimeType: mime }), mime };
+          }
+        } catch (_) {}
+      }
+      return { recorder: new MediaRecorder(stream), mime: "" };
+    }
+
+    async function toggleRecording() {
+      const btn = document.getElementById("recBtn");
+      hideRecError();
+
+      if (isRecording) {
+        isRecording = false;
+        if (recTimer) { clearInterval(recTimer); recTimer = null; }
+        try { mediaRecorder.stop(); } catch (_) {}
+        return;
+      }
+
+      const key = document.getElementById("targetKeyInput").value.trim() || lastHitKey;
+      if (!key) {
+        showRecError("Najprej zadeni polje na tarči ali vpiši kodo polja (npr. 1-18).");
+        return;
+      }
+      const folder = document.getElementById("recordFolderSelect").value || "Privzeta";
+
+      if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+        showRecError("Brskalnik blokira mikrofon na http:// naslovu. Odpri https://pegantitrobec-sketch.github.io/pikado-pro/!");
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showRecError("Ta brskalnik ne omogoča dostopa do mikrofona. Odpri stran v Chrome ali Safari.");
+        return;
+      }
+
+      try {
+        recStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true }
+        });
+      } catch (err) {
+        const name = err?.name || "";
+        if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+          showRecError("Dovoljenje za mikrofon je zavrnjeno. Tapni ikono ključavnice/nastavitev ob naslovu in nastavi Mikrofon → Dovoli, nato osveži stran.");
+        } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+          showRecError("Mikrofon ni zaznan na tej napravi.");
+        } else {
+          showRecError(`Napaka mikrofona (${name || "Error"}): ${err?.message || err}`);
+        }
+        return;
+      }
+
+      try {
+        const { recorder, mime } = createMediaRecorderSafe(recStream);
+        mediaRecorder = recorder;
+        recordingForKey = key;
+        recordingFolder = folder;
+        audioChunks = [];
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+        mediaRecorder.onstop = async () => {
+          if (recStream) {
+            recStream.getTracks().forEach(t => t.stop());
+            recStream = null;
+          }
+          btn.classList.remove("recording");
+          btn.textContent = `🎙️ POSNEMI ZVOK ZA: ${key}`;
+
+          if (!audioChunks.length) {
+            showRecError("Posnetek je prazen. Poskusi držati snemanje vsaj 0,5 sekunde.");
+            return;
+          }
+          const finalMime = mediaRecorder.mimeType || mime || audioChunks[0].type || "audio/webm";
+          const ext = guessExt(finalMime);
+          const blob = new Blob(audioChunks, { type: finalMime });
+
+          if (!soundDB[recordingFolder]) soundDB[recordingFolder] = {};
+          if (soundDB[recordingFolder][recordingForKey]?.url) {
+            URL.revokeObjectURL(soundDB[recordingFolder][recordingForKey].url);
+          }
+          const entry = {
+            url: URL.createObjectURL(blob),
+            blob,
+            ext,
+            buffer: null,
+            decodeFailed: false
+          };
+          soundDB[recordingFolder][recordingForKey] = entry;
+          await saveEntry(recordingFolder, recordingForKey, blob, ext);
+          decodeIntoEntry(entry);
+
+          // Shrani tudi morebitno ime polja
+          const lbl = document.getElementById("targetLabelInput").value.trim();
+          if (lbl) {
+            settings.labels[recordingForKey] = lbl;
+            saveSettings();
+          }
+
+          renderPlayFolderChips();
+          renderSoundsTab();
+          toast(`💾 Shranjeno v '${recordingFolder}': ${recordingForKey}`);
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        recStartMs = Date.now();
+        btn.classList.add("recording");
+        btn.textContent = `⏹️ USTAVI (0.0s)`;
+        recTimer = setInterval(() => {
+          const sec = ((Date.now() - recStartMs) / 1000).toFixed(1);
+          btn.textContent = `⏹️ USTAVI (${sec}s) — ${recordingForKey}`;
+        }, 100);
+      } catch (err) {
+        if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
+        showRecError(`Snemanje ni uspelo: ${err?.message || err}`);
+      }
+    }
+
+    async function loadAudioFiles(files) {
+      if (!files || !files.length) return;
+      const folder = document.getElementById("recordFolderSelect").value || settings.selectedFolder || "Privzeta";
+      if (!soundDB[folder]) soundDB[folder] = {};
+      for (const f of files) {
+        const key = f.name.replace(/\.[^/.]+$/, "").trim();
+        const ext = getExtFromName(f.name) || guessExt(f.type);
+        if (soundDB[folder][key]?.url) URL.revokeObjectURL(soundDB[folder][key].url);
+        const entry = { url: URL.createObjectURL(f), blob: f, ext, buffer: null, decodeFailed: false };
+        soundDB[folder][key] = entry;
+        await saveEntry(folder, key, f, ext);
+        decodeIntoEntry(entry);
+      }
+      renderPlayFolderChips();
+      renderSoundsTab();
+      toast(`✅ Uvoženih ${files.length} zvokov v '${folder}'`);
+    }
+
+    // =====================================================
+    // 100% OFFLINE ZIP (STORE writer + STORE/DEFLATE reader)
+    // =====================================================
+    const crcTable = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      crcTable[i] = c >>> 0;
+    }
+    function crc32(buf) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    async function createZipBlob(filesArr) {
+      const enc = new TextEncoder();
+      const parts = [], central = [];
+      let offset = 0;
+      for (const f of filesArr) {
+        const nameBytes = enc.encode(f.name);
+        const data = new Uint8Array(await f.blob.arrayBuffer());
+        const crc = crc32(data);
+
+        const lh = new ArrayBuffer(30 + nameBytes.length);
+        const lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, data.length, true);
+        lv.setUint32(22, data.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        new Uint8Array(lh).set(nameBytes, 30);
+        parts.push(lh, data);
+
+        const ch = new ArrayBuffer(46 + nameBytes.length);
+        const cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, data.length, true);
+        cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        new Uint8Array(ch).set(nameBytes, 46);
+        central.push(ch);
+        offset += lh.byteLength + data.length;
+      }
+      const centralSize = central.reduce((s, b) => s + b.byteLength, 0);
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, filesArr.length, true);
+      ev.setUint16(10, filesArr.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      return new Blob([...parts, ...central, eocd], { type: "application/zip" });
+    }
+
+    async function inflateRaw(raw) {
+      if (typeof DecompressionStream === "undefined") throw new Error("Brskalnik ne podpira DEFLATE ZIP.");
+      const st = new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return new Uint8Array(await new Response(st).arrayBuffer());
+    }
+
+    async function readZipEntries(file) {
+      const buf = new Uint8Array(await file.arrayBuffer());
+      const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+      const dec = new TextDecoder("utf-8");
+      const out = [];
+
+      let eocdPos = -1;
+      for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) {
+        if (dv.getUint32(i, true) === 0x06054b50) { eocdPos = i; break; }
+      }
+      if (eocdPos !== -1) {
+        const total = dv.getUint16(eocdPos + 10, true);
+        let cpos = dv.getUint32(eocdPos + 16, true);
+        for (let i = 0; i < total && cpos + 46 <= buf.length; i++) {
+          if (dv.getUint32(cpos, true) !== 0x02014b50) break;
+          const cm = dv.getUint16(cpos + 10, true);
+          const cs = dv.getUint32(cpos + 20, true);
+          const nl = dv.getUint16(cpos + 28, true);
+          const el = dv.getUint16(cpos + 30, true);
+          const cl = dv.getUint16(cpos + 32, true);
+          const lo = dv.getUint32(cpos + 42, true);
+          const name = dec.decode(buf.subarray(cpos + 46, cpos + 46 + nl));
+          cpos += 46 + nl + el + cl;
+          if (name.endsWith("/") || name.includes("__MACOSX/")) continue;
+          if (lo + 30 > buf.length || dv.getUint32(lo, true) !== 0x04034b50) continue;
+          const lnl = dv.getUint16(lo + 26, true);
+          const lel = dv.getUint16(lo + 28, true);
+          const ds = lo + 30 + lnl + lel;
+          const raw = buf.subarray(ds, ds + cs);
+          try {
+            const bytes = cm === 0 ? raw : (cm === 8 ? await inflateRaw(raw) : null);
+            if (bytes) out.push({ name, bytes, blob: new Blob([bytes], { type: guessMimeFromName(name) }) });
+          } catch (e) { console.warn("Preskakujem", name, e); }
+        }
+        return out;
+      }
+      return out;
+    }
+
+    async function exportCheckedFoldersZip() {
+      const checked = Array.from(activeFolders).filter(f => soundDB[f] && Object.keys(soundDB[f]).length > 0);
+      if (!checked.length) {
+        alert("Obkljukaj vsaj eno mapo, ki vsebuje posnetke.");
+        return;
+      }
+      const filesArr = [];
+      let totalSounds = 0;
+      for (const f of checked) {
+        for (const k of Object.keys(soundDB[f])) {
+          const item = soundDB[f][k];
+          const ext = item.ext || guessExt(item.blob?.type);
+          filesArr.push({ name: checked.length > 1 ? `${f}/${k}.${ext}` : `${k}.${ext}`, blob: item.blob });
+          totalSounds++;
+        }
+      }
+      // Dodaj tudi imena polj (Double 1, Bull, ...)
+      if (Object.keys(settings.labels || {}).length) {
+        filesArr.push({
+          name: "labels.json",
+          blob: new Blob([JSON.stringify(settings.labels, null, 2)], { type: "application/json" })
+        });
+      }
+      const zipBlob = await createZipBlob(filesArr);
+      const zipName = checked.length === 1 ? `${checked[0]}.zip` : "Pikado_Mape.zip";
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(zipBlob);
+      a.download = zipName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      toast(`💾 Izvoženo: ${zipName} (${totalSounds} zvokov)`);
+    }
+
+    async function importZipFile(file) {
+      if (!file) return;
+      const fallbackFolder = file.name.replace(/\.zip$/i, "").trim() || "Uvoženo";
+      try {
+        const entries = await readZipEntries(file);
+        const touched = new Set();
+        let count = 0;
+        for (const e of entries) {
+          if (e.name.toLowerCase().endsWith("labels.json")) {
+            try {
+              const parsed = JSON.parse(new TextDecoder("utf-8").decode(e.bytes));
+              if (parsed && typeof parsed === "object") {
+                settings.labels = { ...settings.labels, ...parsed };
+                saveSettings();
+              }
+            } catch (_) {}
+            continue;
+          }
+          if (!/\.(mp3|wav|webm|ogg|m4a|mp4)$/i.test(e.name)) continue;
+          const parts = e.name.replace(/\\/g, "/").split("/").filter(Boolean);
+          const fn = parts.pop();
+          const folder = parts.length ? parts[parts.length - 1].trim() : fallbackFolder;
+          const key = fn.replace(/\.[^/.]+$/, "").trim();
+          const ext = getExtFromName(fn);
+          if (!key) continue;
+
+          if (!soundDB[folder]) soundDB[folder] = {};
+          activeFolders.add(folder);
+          touched.add(folder);
+          if (soundDB[folder][key]?.url) URL.revokeObjectURL(soundDB[folder][key].url);
+          const entry = { url: URL.createObjectURL(e.blob), blob: e.blob, ext, buffer: null, decodeFailed: false };
+          soundDB[folder][key] = entry;
+          await saveEntry(folder, key, e.blob, ext);
+          decodeIntoEntry(entry);
+          count++;
+        }
+        if (touched.size) settings.selectedFolder = Array.from(touched)[0];
+        saveSettings();
+        renderPlayFolderChips();
+        renderSoundsTab();
+        toast(count ? `✅ Uvoženo: ${touched.size} map (${count} zvokov)` : "⚠️ V ZIP ni zvočnih datotek.");
+      } catch (err) {
+        toast("⚠️ Napaka ZIP: " + err.message);
+      }
+    }
+
+    async function checkQrZipParam() {
+      const raw = new URLSearchParams(location.search).get("zip");
+      if (!raw) return;
+      const url = raw.startsWith("http")
+        ? raw
+        : `https://drive.google.com/uc?export=download&id=${encodeURIComponent(raw)}`;
+      try {
+        toast("⏳ Nalagam zvoke iz QR kode...");
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const blob = await res.blob();
+        await importZipFile(new File([blob], "Pikado_QR.zip", { type: "application/zip" }));
+      } catch (e) {
+        toast("⚠️ Samodejni prenos ZIP ni uspel (CORS/mreža)");
+      }
+    }
+
+    // =====================================================
+    // POVEZAVA: FIREBASE SSE + POLLING FALLBACK + LOCAL WS
+    // =====================================================
+    function stopTransports() {
+      if (firebaseReconnectTimer) { clearTimeout(firebaseReconnectTimer); firebaseReconnectTimer = null; }
+      if (firebasePollTimer) { clearInterval(firebasePollTimer); firebasePollTimer = null; }
+      if (firebaseEs) { firebaseEs.close(); firebaseEs = null; }
+      if (localWsTimer) { clearTimeout(localWsTimer); localWsTimer = null; }
+      if (localWs) { localWs.onclose = null; localWs.close(); localWs = null; }
+    }
+
+    function handleCloudData(data) {
+      if (!data || typeof data !== "object") return;
+      const hit = data.hit !== undefined ? String(data.hit).trim() : null;
+      const ts = data.ts !== undefined ? Number(data.ts) : null;
+      const n = data.n !== undefined ? Number(data.n) : null;
+      if (!hit) return;
+
+      if (isInitialCloudSync) {
+        isInitialCloudSync = false;
+        lastSeenTs = ts;
+        lastSeenN = n;
+        renderDiag();
+        return;
+      }
+      // Deduplikacija: če imamo števec `n`, uporabimo `n`+`ts`; sicer samo `ts`
+      const sameN = (n !== null && lastSeenN !== null && n === lastSeenN);
+      const sameTs = (ts !== null && ts === lastSeenTs);
+      if ((n !== null && sameN && sameTs) || (n === null && sameTs)) return;
+
+      lastSeenTs = ts;
+      lastSeenN = n;
+      playHit(hit, { latencyMs: lastPingMs });
+    }
+
+    function applySseEvent(parsed) {
+      if (!parsed || typeof parsed !== "object") return;
+      const p = parsed.path || "/";
+      if (p === "/") {
+        if (parsed.data && typeof parsed.data === "object") {
+          cloudData = { ...cloudData, ...parsed.data };
+          handleCloudData(cloudData);
+        }
+      } else {
+        const k = p.replace(/^\/+/, "");
+        if (k === "hit" || k === "ts" || k === "n") {
+          cloudData[k] = parsed.data;
+          handleCloudData(cloudData);
+        }
+      }
+    }
+
+    function startPolling(url, devId) {
+      if (firebasePollTimer) return;
+      firebasePollTimer = setInterval(async () => {
+        if (settings.mode !== "cloud") { clearInterval(firebasePollTimer); firebasePollTimer = null; return; }
+        try {
+          const t0 = performance.now();
+          const r = await fetch(url, { cache: "no-store" });
+          if (!r.ok) return;
+          lastPingMs = Math.round(performance.now() - t0);
+          const d = await r.json();
+          if (d && typeof d === "object") {
+            cloudData = d;
+            handleCloudData(cloudData);
+            setConn("ok", `Oblak (${devId}) • poll`);
+          }
+        } catch (_) {}
+      }, 1000);
+    }
+
+    function connectCloud(devId) {
+      stopTransports();
+      document.getElementById("mixedWarn").style.display = "none";
+      const base = FIREBASE_DB.replace(/\/+$/, "");
+      const url = `${base}/pikado/${encodeURIComponent(devId)}.json`;
+      isInitialCloudSync = true;
+      cloudData = {};
+      setConn("warn", `Povezujem (${devId})...`);
+
+      if (typeof EventSource === "undefined") {
+        startPolling(url, devId);
+        return;
+      }
+
+      firebaseEs = new EventSource(url);
+      firebaseEs.addEventListener("put", (e) => { try { applySseEvent(JSON.parse(e.data)); } catch (_) {} });
+      firebaseEs.addEventListener("patch", (e) => { try { applySseEvent(JSON.parse(e.data)); } catch (_) {} });
+      firebaseEs.onopen = () => {
+        if (firebasePollTimer) { clearInterval(firebasePollTimer); firebasePollTimer = null; }
+        setConn("ok", lastPingMs ? `Oblak • ${lastPingMs} ms` : `Oblak (${devId})`);
+        pingFirebase(true);
+      };
+      firebaseEs.onerror = () => {
+        setConn("warn", "Obnavljam SSE...");
+        startPolling(url, devId);
+        if (firebaseEs) { firebaseEs.close(); firebaseEs = null; }
+        firebaseReconnectTimer = setTimeout(() => {
+          if (settings.mode === "cloud") connectCloud(devId);
+        }, 3500);
+      };
+    }
+
+    function connectLocal() {
+      stopTransports();
+      const warn = document.getElementById("mixedWarn");
+      if (location.protocol === "https:") {
+        warn.style.display = "block";
+        setConn("err", "Odpri http://192.168.4.1");
+        return;
+      }
+      warn.style.display = "none";
+      const host = location.protocol === "http:" && location.hostname ? location.hostname : "192.168.4.1";
+      setConn("warn", `Local (${host})...`);
+      try {
+        localWs = new WebSocket(`ws://${host}:81/`);
+        localWs.onopen = () => setConn("local", `Local • <5 ms`);
+        localWs.onmessage = (e) => playHit(String(e.data || "").trim(), { latencyMs: 5 });
+        localWs.onerror = () => setConn("err", "Local ni dosegljiv");
+        localWs.onclose = () => {
+          if (settings.mode === "local") {
+            setConn("warn", "Obnavljam Local...");
+            localWsTimer = setTimeout(connectLocal, 1200);
+          }
+        };
+      } catch (_) {
+        setConn("err", "Local napaka");
+      }
+    }
+
+    function reconnectNow() {
+      if (settings.mode === "local") connectLocal();
+      else connectCloud(settings.deviceId || "TARA_01");
+    }
+
+    function onSettingsChange() {
+      settings.mode = document.getElementById("modeSelect").value;
+      settings.deviceId = document.getElementById("deviceIdInput").value.trim() || "TARA_01";
+      saveSettings();
+      updateShareLink();
+      reconnectNow();
+    }
+
+    async function pingFirebase(silent = false) {
+      const base = FIREBASE_DB.replace(/\/+$/, "");
+      const url = `${base}/pikado/${encodeURIComponent(settings.deviceId || "TARA_01")}/ts.json`;
+      try {
+        const t0 = performance.now();
+        const r = await fetch(url, { cache: "no-store" });
+        const dt = Math.round(performance.now() - t0);
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        lastPingMs = dt;
+        if (firebaseEs && settings.mode === "cloud") setConn("ok", `Oblak • ${dt} ms`);
+        if (!silent) toast(`📡 Firebase ping: ${dt} ms`);
+      } catch (e) {
+        if (!silent) toast(`⚠️ Ping napaka: ${e.message}`);
+      }
+      renderDiag();
+    }
+
+    // =====================================================
+    // QR POVEZAVA & DIAGNOSTIKA
+    // =====================================================
+    function buildShareUrl() {
+      const base = location.protocol.startsWith("http")
+        ? location.origin + location.pathname
+        : "https://pegantitrobec-sketch.github.io/pikado-pro/";
+      const params = new URLSearchParams();
+      params.set("id", settings.deviceId || "TARA_01");
+      const zip = document.getElementById("qrZipInput").value.trim();
+      if (zip) params.set("zip", zip);
+      return `${base}?${params.toString()}`;
+    }
+
+    function updateShareLink() {
+      const url = buildShareUrl();
+      document.getElementById("shareUrlBox").textContent = url;
+      const qrWrap = document.getElementById("qrWrap");
+      if (qrWrap.style.display !== "none") {
+        document.getElementById("qrImg").src =
+          "https://api.qrserver.com/v1/create-qr-code/?size=340x340&margin=10&data=" + encodeURIComponent(url);
+      }
+    }
+
+    function toggleQrPreview() {
+      const w = document.getElementById("qrWrap");
+      w.style.display = w.style.display === "none" ? "block" : "none";
+      updateShareLink();
+    }
+
+    async function copyShareUrl() {
+      const url = buildShareUrl();
+      try {
+        await navigator.clipboard.writeText(url);
+        toast("📋 Povezava kopirana!");
+      } catch (_) {
+        prompt("Kopiraj povezavo:", url);
+      }
+    }
+
+    async function testMicPermission() {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        toast("⚠️ getUserMedia ni na voljo");
+        return;
+      }
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+        s.getTracks().forEach(t => t.stop());
+        toast("✅ Mikrofon dela brez težav!");
+      } catch (e) {
+        toast(`⚠️ Mikrofon: ${e.name || e.message}`);
+      }
+      renderDiag();
+    }
+
+    function renderDiag() {
+      const g = document.getElementById("diagGrid");
+      if (!g) return;
+      const rows = [
+        ["Protokol", location.protocol + " (secure: " + window.isSecureContext + ")"],
+        ["Povezava", transportState],
+        ["Firebase ping", lastPingMs !== null ? lastPingMs + " ms" : "—"],
+        ["Zadnji hit / ts / n", `${lastHitKey || "—"} / ${lastSeenTs ?? "—"} / ${lastSeenN ?? "—"}`],
+        ["Web Audio", audioCtx ? audioCtx.state : "ni zagnan"],
+        ["getUserMedia", navigator.mediaDevices?.getUserMedia ? "DA" : "NE"],
+        ["MediaRecorder", typeof MediaRecorder !== "undefined" ? "DA" : "NE"],
+        ["In-app browser", isLikelyInAppBrowser() ? "DA (lahko blokira mic!)" : "NE"]
+      ];
+      g.innerHTML = "";
+      for (const [k, v] of rows) {
+        const b = document.createElement("b");
+        b.textContent = k;
+        const s = document.createElement("span");
+        s.textContent = v;
+        g.appendChild(b);
+        g.appendChild(s);
+      }
+    }
+
+    // =====================================================
+    // ZAGON APLIKACIJE
+    // =====================================================
+    (function init() {
+      const params = new URLSearchParams(location.search);
+      if (params.get("id")) settings.deviceId = params.get("id");
+      if (params.get("mode") === "local") settings.mode = "local";
+      else if (params.get("mode") === "cloud") settings.mode = "cloud";
+
+      document.getElementById("modeSelect").value = settings.mode;
+      document.getElementById("deviceIdInput").value = settings.deviceId;
+      document.getElementById("volSlider").value = settings.volume;
+      document.getElementById("volText").textContent = Math.round(settings.volume * 100) + "%";
+      document.getElementById("muteBtn").textContent = settings.muted ? "🔇" : "🔊";
+      document.getElementById("overlapBtn").textContent = settings.overlap ? "🎶" : "✂️";
+      if (settings.overlap) {
+        document.getElementById("overlapHint").innerHTML = "Način: <b>Prekrivanje zvokov</b> (več zvokov hkrati).";
+      }
+
+      if (isLikelyInAppBrowser()) {
+        document.getElementById("webviewWarn").style.display = "block";
+      }
+      if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+        document.getElementById("micEnvHint").innerHTML =
+          "⚠️ Na <b>http://</b> brskalnik blokira mikrofon. Za snemanje brez opozoril odpri <b>https://pegantitrobec-sketch.github.io/pikado-pro/</b>.";
+      }
+
+      // Service Worker za hitro nalaganje (PWA)
+      if ("serviceWorker" in navigator && location.protocol === "https:") {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      loadDB().then(() => {
+        checkQrZipParam();
+        updateShareLink();
+        renderDiag();
+      });
+
+      // TAKOJ poveži na tarčo (brez klikanja!)
+      reconnectNow();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+Ta mapa je namenjena tvojim zvočnim mapam (ZIP, MP3, WAV, M4A, OGG, WEBM).
+
+Kako jo uporabiš:
+1. V aplikaciji (zavihek "Deljenje") klikni "Izvozi označene mape kot ZIP".
+2. Shrani ZIP (npr. Pikado_Mape.zip) v to mapo.
+3. Če želiš, da prijatelji ob skeniranju QR kode SAMODEJNO dobijo vse zvoke:
+   - Naloži Pikado_Mape.zip na GitHub (v repozitorij pegantitrobec-sketch/pikado-pro, poleg index.html).
+   - Povezava za QR kodo bo nato:
+     https://pegantitrobec-sketch.github.io/pikado-pro/?id=TARA_01&zip=https://pegantitrobec-sketch.github.io/pikado-pro/Pikado_Mape.zip
+   - (Brez CORS težav, ker je na isti domeni!)
