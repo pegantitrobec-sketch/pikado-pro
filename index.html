@@ -407,6 +407,28 @@
       });
     }
 
+    
+    const FIREBASE_DB = "https://TVOJ-PROJEKT.firebasedatabase.app";
+    let lastSeenTs = 0;
+    
+    function startCloudSync() {
+      const devId = (document.getElementById("deviceIdInput").value || "TARA_01").trim();
+      const url = `${FIREBASE_DB}/pikado/${devId}.json`;
+    
+      // Najbolj zanesljiv način v vseh brskalnikih (brez posebnih SDK-jev):
+      const es = new EventSource(url);
+      es.addEventListener("put", (e) => {
+        try {
+          const body = JSON.parse(e.data);
+          const data = body?.data;
+          if (data?.hit && data.ts && data.ts !== lastSeenTs) {
+            lastSeenTs = data.ts;
+            playHit(String(data.hit));
+          }
+        } catch (_) {}
+      });
+    }
+
     function switchMode() { reconnectTransport(); }
 
     function enableAudio() {
