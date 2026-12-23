@@ -1,5 +1,5 @@
 // Pikado Pro Service Worker (network-first za aplikacijo, nikoli ne predpomni Firebase!)
-const CACHE_NAME = "pikado-pro-v3";
+const CACHE_NAME = "pikado-pro-v4";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -25,6 +25,7 @@ self.addEventListener("fetch", (e) => {
     url.includes("firebasedatabase.app") ||
     url.includes("firebaseio.com") ||
     url.includes("drive.google.com") ||
+    url.includes("googleusercontent.com") ||
     url.includes("zip=") ||
     url.startsWith("ws:") ||
     url.startsWith("wss:")

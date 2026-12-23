@@ -480,6 +480,9 @@
           <button class="btn-sm btn-secondary" onclick="switchTab('sounds')">Uredi</button>
         </h2>
         <div class="chips" id="playFolderChips"></div>
+        <div id="emptyDriveCta" style="display:none;margin-top:10px;">
+          <button class="btn-drive" onclick="downloadAllFromDrive()">⬇️ Prenesi zvoke iz Google Drive mape</button>
+        </div>
       </div>
 
       <div class="card">
@@ -595,8 +598,17 @@
               <input type="file" accept="audio/*" multiple onchange="loadAudioFiles(this.files); this.value='';">
             </label>
           </div>
-          <a class="btn btn-drive" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">☁️ Odpri Google Drive</a>
-          <div class="hint">Deluje 100% brez interneta! Pri več obkljukanih mapah nastane <code>Pikado_Mape.zip</code> s podmapami. Zraven se shranijo tudi imena polj (<code>labels.json</code>).</div>
+          <div class="grid-2">
+            <button class="btn-drive" id="driveSyncBtn" onclick="downloadAllFromDrive()">⬇️ Prenesi vse iz Drive</button>
+            <a class="btn btn-secondary" href="https://drive.google.com/drive/folders/1v5bMqaDbjfns53SrwgJ3NHpR4NkYqFSU?usp=sharing" target="_blank" rel="noopener">☁️ Odpri Drive mapo</a>
+          </div>
+          <div id="driveSyncStatus" class="hint" style="display:none;color:var(--cyan);font-weight:700;"></div>
+          <div class="row">
+            <input type="url" id="addDriveLinkInput" placeholder="Dodaj nov link datoteke iz Drive mape...">
+            <button class="btn-sm btn-secondary" onclick="addSharedDriveFile()">+ Dodaj</button>
+          </div>
+          <div id="driveFilesInfo" class="hint" style="margin-top:2px;"></div>
+          <div class="hint">Deluje 100% brez interneta pri ZIP izvozu/uvozu! Pri več obkljukanih mapah nastane <code>Pikado_Mape.zip</code> s podmapami. Zraven se shranijo tudi imena polj (<code>labels.json</code>).</div>
         </div>
       </div>
 
@@ -643,6 +655,12 @@
     // NASTAVITVE — Firebase mora biti enak kot v esp_pikado.ino
     // =====================================================
     const FIREBASE_DB = "https://pikado-pro-default-rtdb.europe-west1.firebasedatabase.app";
+    const DRIVE_FOLDER_ID = "1v5bMqaDbjfns53SrwgJ3NHpR4NkYqFSU";
+    const DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/" + DRIVE_FOLDER_ID + "?usp=sharing";
+    // Vgrajeni paketi iz skupne Drive mape (dodatne lahko dodaš kar v aplikaciji!)
+    const DRIVE_DEFAULT_FILES = [
+      { id: "1qKCP47JcPZmhg67AMxwglP-3u65LbgOe", name: "Peter (1).zip" }
+    ];
     const DB_NAME = "PikadoProV2DB";
     const LEGACY_DB_NAME = "PikadoCloudDB";
     const STORE_NAME = "audio_entries";
@@ -1131,8 +1149,10 @@
     function renderPlayFolderChips() {
       const wrap = document.getElementById("playFolderChips");
       wrap.innerHTML = "";
+      let totalSounds = 0;
       for (const f of Object.keys(soundDB)) {
         const cnt = Object.keys(soundDB[f]).length;
+        totalSounds += cnt;
         const b = document.createElement("button");
         b.className = "chip" + (activeFolders.has(f) ? " on" : "");
         b.textContent = `${activeFolders.has(f) ? "✓ " : ""}${f} (${cnt})`;
@@ -1145,6 +1165,8 @@
         };
         wrap.appendChild(b);
       }
+      const cta = document.getElementById("emptyDriveCta");
+      if (cta) cta.style.display = totalSounds === 0 ? "block" : "none";
     }
 
     function syncTargetKey(val) {
@@ -1662,7 +1684,7 @@
 
     async function importZipFile(file) {
       if (!file) return;
-      const fallbackFolder = file.name.replace(/\.zip$/i, "").trim() || "Uvoženo";
+      const fallbackFolder = file.name.replace(/\.zip$/i, "").replace(/\s*\(\d+\)\s*$/, "").trim() || "Uvoženo";
       try {
         const entries = await readZipEntries(file);
         const touched = new Set();
@@ -1706,12 +1728,145 @@
       }
     }
 
+    // =====================================================
+    // GOOGLE DRIVE SKUPNA MAPA (NEPOSREDNO PREK CORS-ODPRTEGA ENDPOINTA!)
+    // =====================================================
+    let sharedDriveFiles = [...DRIVE_DEFAULT_FILES];
+
+    function driveDirectUrl(fileId) {
+      return `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download&confirm=t`;
+    }
+
+    function extractDriveFileId(input) {
+      const s = String(input || "").trim();
+      if (!s) return null;
+      const m1 = /\/d\/([a-zA-Z0-9_-]{10,})/.exec(s);
+      if (m1) return m1[1];
+      const m2 = /[?&]id=([a-zA-Z0-9_-]{10,})/.exec(s);
+      if (m2) return m2[1];
+      if (/^[a-zA-Z0-9_-]{20,}$/.test(s)) return s;
+      return null;
+    }
+
+    function renderDriveFilesInfo() {
+      const el = document.getElementById("driveFilesInfo");
+      if (!el) return;
+      const names = sharedDriveFiles.map(f => f.name || f.id).join(", ");
+      el.textContent = `Paketi za samodejni prenos (${sharedDriveFiles.length}): ${names}`;
+    }
+
+    async function loadSharedDriveFiles() {
+      const base = FIREBASE_DB.replace(/\/+$/, "");
+      try {
+        const r = await fetch(`${base}/pikado/drive_files.json`, { cache: "no-store" });
+        if (r.ok) {
+          const data = await r.json();
+          const map = new Map();
+          for (const f of DRIVE_DEFAULT_FILES) map.set(f.id, f);
+          if (data && typeof data === "object") {
+            const list = Array.isArray(data) ? data : Object.values(data);
+            for (const f of list) {
+              if (f && f.id) map.set(f.id, { id: f.id, name: f.name || "Drive_zvoki.zip" });
+            }
+          }
+          sharedDriveFiles = Array.from(map.values());
+        }
+      } catch (_) {}
+      renderDriveFilesInfo();
+    }
+
+    async function addSharedDriveFile() {
+      const inp = document.getElementById("addDriveLinkInput");
+      const fid = extractDriveFileId(inp.value);
+      if (!fid) {
+        toast("⚠️ Prilepi veljaven Google Drive link do datoteke");
+        return;
+      }
+      const name = prompt("Ime paketa / mape (npr. Anze.zip):", "Paket.zip") || "Paket.zip";
+      const cleanName = name.toLowerCase().endsWith(".zip") || /\.(mp3|wav|webm|ogg|m4a)$/i.test(name)
+        ? name.trim()
+        : name.trim() + ".zip";
+      const base = FIREBASE_DB.replace(/\/+$/, "");
+      try {
+        const r = await fetch(`${base}/pikado/drive_files/${encodeURIComponent(fid)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: fid, name: cleanName })
+        });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        if (!sharedDriveFiles.some(x => x.id === fid)) {
+          sharedDriveFiles.push({ id: fid, name: cleanName });
+        }
+        inp.value = "";
+        renderDriveFilesInfo();
+        toast(`✅ Dodano v skupni seznam: ${cleanName}`);
+      } catch (e) {
+        toast("⚠️ Ni uspelo shraniti: " + e.message);
+      }
+    }
+
+    async function downloadAllFromDrive() {
+      const btn = document.getElementById("driveSyncBtn");
+      const st = document.getElementById("driveSyncStatus");
+      if (btn) btn.disabled = true;
+      if (st) { st.style.display = "block"; st.textContent = "⏳ Preverjam seznam datotek..."; }
+
+      await loadSharedDriveFiles();
+      if (!sharedDriveFiles.length) {
+        if (st) st.textContent = "⚠️ Ni najdenih datotek za prenos.";
+        if (btn) btn.disabled = false;
+        return;
+      }
+
+      let okCount = 0;
+      let errCount = 0;
+      for (let i = 0; i < sharedDriveFiles.length; i++) {
+        const f = sharedDriveFiles[i];
+        const label = f.name || `Datoteka_${i + 1}.zip`;
+        if (st) st.textContent = `⬇️ Prenašam ${i + 1}/${sharedDriveFiles.length}: ${label}...`;
+        try {
+          const res = await fetch(driveDirectUrl(f.id));
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const blob = await res.blob();
+          if (blob.size < 22) throw new Error("Prazna datoteka");
+
+          // Preveri, ali je datoteka ZIP (PK\x03\x04) ali posamezen zvok
+          const head = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
+          const isZip = (head[0] === 0x50 && head[1] === 0x4B);
+          if (isZip || /\.zip$/i.test(label)) {
+            await importZipFile(new File([blob], label, { type: "application/zip" }));
+          } else {
+            const key = label.replace(/\.[^/.]+$/, "").trim();
+            const ext = getExtFromName(label);
+            if (!soundDB["Drive"]) soundDB["Drive"] = {};
+            activeFolders.add("Drive");
+            const entry = { url: URL.createObjectURL(blob), blob, ext, buffer: null, decodeFailed: false };
+            soundDB["Drive"][key] = entry;
+            await saveEntry("Drive", key, blob, ext);
+            decodeIntoEntry(entry);
+          }
+          okCount++;
+        } catch (e) {
+          console.error("Drive download error:", f, e);
+          errCount++;
+        }
+      }
+
+      renderPlayFolderChips();
+      renderSoundsTab();
+      if (btn) btn.disabled = false;
+      const msg = errCount === 0
+        ? `✅ Prenesenih ${okCount} paketov iz Google Drive!`
+        : `⚠️ Prenesenih ${okCount}, napak ${errCount} (preveri, da je datoteka javna: "Kdorkoli s povezavo").`;
+      if (st) st.textContent = msg;
+      toast(msg);
+    }
+
     async function checkQrZipParam() {
       const raw = new URLSearchParams(location.search).get("zip");
       if (!raw) return;
-      const url = raw.startsWith("http")
-        ? raw
-        : `https://drive.google.com/uc?export=download&id=${encodeURIComponent(raw)}`;
+      const driveId = !raw.startsWith("http") ? raw : extractDriveFileId(raw);
+      const url = driveId ? driveDirectUrl(driveId) : raw;
       try {
         toast("⏳ Nalagam zvoke iz QR kode...");
         const res = await fetch(url);
@@ -1996,6 +2151,7 @@
 
       loadDB().then(() => {
         checkQrZipParam();
+        loadSharedDriveFiles();
         updateShareLink();
         renderDiag();
       });
