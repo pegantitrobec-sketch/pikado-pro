@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pikado Pro Cloud & Local</title>
+  <style>
+    body { font-family: system-ui, sans-serif; text-align: center; background: #121212; color: #fff; padding: 12px; }
+    .box { background: #1e1e1e; padding: 16px; border-radius: 12px; max-width: 540px; margin: 12px auto; }
+    h2 { margin-top: 0; font-size: 18px; color: #00e5ff; }
+    button, label.btn, a.btn { display: inline-block; font-size: 15px; padding: 12px 16px; border-radius: 10px; border: none; background: #00c853; color: #000; font-weight: bold; cursor: pointer; margin: 6px; width: 92%; max-width: 380px; text-decoration: none; box-sizing: border-box; }
+    button:disabled { background: #333; color: #777; cursor: not-allowed; }
+    #recBtn { background: #ff5252; color: #fff; }
+    #recBtn.recording { background: #ff9800; color: #000; }
+    input[type="file"] { display: none; }
+    input[type="text"], select { padding: 10px; border-radius: 8px; border: 1px solid #444; background: #2a2a2a; color: #fff; font-size: 15px; margin: 4px; }
+    #log { font-size: 17px; color: #ffd600; margin: 10px 0; font-weight: bold; }
+    #lastTargetBox { font-size: 24px; color: #00e5ff; font-weight: bold; margin: 6px 0; }
+    .folder-item { display: flex; justify-content: space-between; align-items: center; background: #262626; padding: 10px 14px; border-radius: 8px; margin: 6px 0; }
+    .folder-item label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: bold; }
+    .mini-btn { width: auto; padding: 6px 10px; font-size: 13px; margin: 2px; background: #3a3a3a; color: #fff; }
+    #fileList { font-size: 13px; color: #aaa; text-align: left; max-height: 210px; overflow-y: auto; margin-top: 10px; }
+    #fileList ul { list-style: none; padding: 0; }
+    #fileList li { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; border-bottom: 1px solid #2c2c2c; }
+    .hint { font-size: 12px; color: #999; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Pikado Zvočni Sistem</h1>
+
+  <div class="box">
+    <div style="margin-bottom:8px;">
+      Način:
+      <select id="modeSelect" onchange="switchMode()">
+        <option value="cloud">Oblak (Wi-Fi / 4G/5G)</option>
+        <option value="local">Local (192.168.4.1)</option>
+      </select>
+      <input type="text" id="deviceIdInput" value="TARA_01" style="width:110px;" onchange="reconnectTransport()">
+    </div>
+    <button id="startBtn" onclick="enableAudio()">1. VKLOP ZVOKA IN POVEZAVE</button>
+    <div id="log">Pripravljen.</div>
+  </div>
+
+  <div class="box">
+    <h2>Aktivne mape (Random Mix)</h2>
+    <div id="folderCheckboxes"></div>
+    <div style="margin-top:10px;">
+      <input type="text" id="newFolderName" placeholder="Ime nove mape" style="width:58%;">
+      <button class="mini-btn" style="background:#00c853;color:#000;padding:10px 14px;" onclick="createNewFolder()">+ Dodaj</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>Snemanje z mikrofonom</h2>
+    <div>Mapa: <select id="recordFolderSelect"></select></div>
+    <div id="lastTargetBox">— (zadeni tarčo) —</div>
+    <button id="recBtn" onclick="toggleRecording()" disabled>POSNEMI ZVOK</button>
+  </div>
+
+  <div class="box">
+    <h2>Deljenje map (100% Offline ZIP & QR)</h2>
+    <button style="background:#2979ff;color:#fff;" onclick="exportCheckedFoldersZip()">Izvozi označene mape kot ZIP</button>
+    <label class="btn" style="background:#7c4dff;color:#fff;">
+      Uvozi ZIP mapo
+      <input type="file" accept=".zip" onchange="importZipFile(this.files[0])">
+    </label>
+    <label class="btn" style="background:#37474f;color:#fff;">
+      Uvozi MP3/WAV v izbrano mapo
+      <input type="file" accept="audio/*" multiple onchange="loadAudioFiles(this.files)">
+    </label>
+    <a class="btn" style="background:#0f9d58;color:#fff;" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Odpri Google Drive</a>
+    <div class="hint">Brisanje posnetkov je odklenjeno samo v trenutno obkljukani mapi.</div>
+    <div id="fileList"></div>
+  </div>
+
+  <script>
+    const DB_NAME = "PikadoCloudDB";
+    const STORE_NAME = "audio_entries";
+    let soundDB = { "Privzeta": {} };
+    let activeFolders = new Set(["Privzeta"]);
+    let audioEnabled = false;
+    let currentAudio = null;
+    let lastHitKey = null;
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let recordingForKey = null;
+    let localWs = null;
+
+    // Vgrajen offline ZIP (STORE)
+    const crcTable = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      crcTable[i] = c >>> 0;
+    }
+    const crc32 = (buf) => {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    };
+
+    async function createZipBlob(filesArr) {
+      const enc = new TextEncoder();
+      const parts = [], central = [];
+      let offset = 0;
+      for (const f of filesArr) {
+        const nameBytes = enc.encode(f.name);
+        const data = new Uint8Array(await f.blob.arrayBuffer());
+        const crc = crc32(data);
+        const lh = new ArrayBuffer(30 + nameBytes.length);
+        const lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint32(14, crc, true);
+        lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true); lv.setUint16(26, nameBytes.length, true);
+        new Uint8Array(lh).set(nameBytes, 30);
+        parts.push(lh, data);
+
+        const ch = new ArrayBuffer(46 + nameBytes.length);
+        const cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true); cv.setUint32(42, offset, true);
+        new Uint8Array(ch).set(nameBytes, 46);
+        central.push(ch);
+        offset += lh.byteLength + data.length;
+      }
+      const centralSize = central.reduce((s, b) => s + b.byteLength, 0);
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, filesArr.length, true); ev.setUint16(10, filesArr.length, true);
+      ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true);
+      return new Blob([...parts, ...central, eocd], { type: "application/zip" });
+    }
+
+    async function readZipEntries(file) {
+      const buf = new Uint8Array(await file.arrayBuffer());
+      const dv = new DataView(buf.buffer);
+      const dec = new TextDecoder();
+      const entries = [];
+      let pos = 0;
+      while (pos + 30 <= buf.length && dv.getUint32(pos, true) === 0x04034b50) {
+        const compMethod = dv.getUint16(pos + 8, true);
+        const compSize = dv.getUint32(pos + 18, true);
+        const nameLen = dv.getUint16(pos + 26, true);
+        const extraLen = dv.getUint16(pos + 28, true);
+        const name = dec.decode(buf.subarray(pos + 30, pos + 30 + nameLen));
+        const dataStart = pos + 30 + nameLen + extraLen;
+        const data = buf.subarray(dataStart, dataStart + compSize);
+        if (compMethod === 0 && !name.endsWith("/")) entries.push({ name, blob: new Blob([data]) });
+        pos = dataStart + compSize;
+      }
+      return entries;
+    }
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => e.target.result.createObjectStore(STORE_NAME);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveEntry(folder, key, blob) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put({ folder, key, blob }, folder + "::" + key);
+        tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function deleteEntry(folder, key) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(folder + "::" + key);
+        tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadDB() {
+      const db = await openDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => {
+          for (const item of (req.result || [])) {
+            if (!soundDB[item.folder]) soundDB[item.folder] = {};
+            soundDB[item.folder][item.key] = { url: URL.createObjectURL(item.blob), blob: item.blob };
+          }
+          renderFoldersUI();
+          resolve();
+        };
+      });
+    }
+
+    function renderFoldersUI() {
+      const box = document.getElementById("folderCheckboxes");
+      const sel = document.getElementById("recordFolderSelect");
+      const prev = sel.value;
+      box.innerHTML = ""; sel.innerHTML = "";
+      for (const f of Object.keys(soundDB)) {
+        const count = Object.keys(soundDB[f]).length;
+        const checked = activeFolders.has(f) ? "checked" : "";
+        box.innerHTML += `<div class="folder-item"><label><input type="checkbox" ${checked} onchange="toggleFolder('${f}',this.checked)"><span>${f} (${count})</span></label>${f !== "Privzeta" ? `<button class="mini-btn" onclick="deleteFolder('${f}')">🗑️</button>` : ""}</div>`;
+        sel.innerHTML += `<option value="${f}">${f}</option>`;
+      }
+      if (prev && soundDB[prev]) sel.value = prev;
+      renderFileList();
+    }
+
+    function toggleFolder(f, on) { if (on) activeFolders.add(f); else activeFolders.delete(f); renderFileList(); }
+
+    function createNewFolder() {
+      const inp = document.getElementById("newFolderName");
+      const name = inp.value.trim().replace(/[^a-zA-Z0-9čšžČŠŽ _-]/g, "");
+      if (!name) return;
+      if (!soundDB[name]) soundDB[name] = {};
+      activeFolders.add(name);
+      inp.value = "";
+      renderFoldersUI();
+      document.getElementById("recordFolderSelect").value = name;
+    }
+
+    async function deleteFolder(folder) {
+      if (!confirm("Izbrišem mapo '" + folder + "'?")) return;
+      for (const k of Object.keys(soundDB[folder] || {})) await deleteEntry(folder, k);
+      delete soundDB[folder]; activeFolders.delete(folder);
+      renderFoldersUI();
+    }
+
+    function renderFileList() {
+      const folder = document.getElementById("recordFolderSelect").value || "Privzeta";
+      const unlocked = activeFolders.has(folder);
+      const keys = Object.keys(soundDB[folder] || {}).sort();
+      const div = document.getElementById("fileList");
+      if (!keys.length) { div.innerHTML = `<p>V mapi <b>${folder}</b> ni posnetkov.</p>`; return; }
+      div.innerHTML = `<b>${folder} (${unlocked ? "odklenjeno" : "zaklenjeno"}):</b><ul>` +
+        keys.map(k => `<li><span>${k}</span>${unlocked ? `<button class="mini-btn" onclick="removeSound('${folder}','${k}')">🗑️</button>` : "<span>🔒</span>"}</li>`).join("") + "</ul>";
+    }
+
+    document.getElementById("recordFolderSelect").addEventListener("change", renderFileList);
+
+    async function removeSound(folder, key) {
+      if (!activeFolders.has(folder)) return alert("Najprej obkljukaj mapo.");
+      delete soundDB[folder][key];
+      await deleteEntry(folder, key);
+      renderFoldersUI();
+    }
+
+    async function loadAudioFiles(files) {
+      const folder = document.getElementById("recordFolderSelect").value || "Privzeta";
+      for (const f of files) {
+        const key = f.name.replace(/\.[^/.]+$/, "").trim();
+        soundDB[folder][key] = { url: URL.createObjectURL(f), blob: f };
+        await saveEntry(folder, key, f);
+      }
+      renderFoldersUI();
+    }
+
+    async function exportCheckedFoldersZip() {
+      const checked = Array.from(activeFolders).filter(f => soundDB[f] && Object.keys(soundDB[f]).length > 0);
+      if (!checked.length) return alert("Obkljukaj vsaj eno mapo s posnetki.");
+      const filesArr = [];
+      for (const f of checked) {
+        for (const k of Object.keys(soundDB[f])) {
+          const path = checked.length > 1 ? `${f}/${k}.webm` : `${k}.webm`;
+          filesArr.push({ name: path, blob: soundDB[f][k].blob });
+        }
+      }
+      const zipBlob = await createZipBlob(filesArr);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(zipBlob);
+      a.download = checked.length === 1 ? `${checked[0]}.zip` : "Pikado_Mape.zip";
+      a.click();
+    }
+
+    async function importZipFile(file) {
+      if (!file) return;
+      const fallbackFolder = file.name.replace(/\.zip$/i, "").trim();
+      const entries = await readZipEntries(file);
+      const touched = new Set();
+      for (const e of entries) {
+        if (!/\.(mp3|wav|webm|ogg|m4a)$/i.test(e.name)) continue;
+        const parts = e.name.split("/");
+        const folder = parts.length > 1 && parts[0].trim() ? parts[0].trim() : fallbackFolder;
+        const key = parts.pop().replace(/\.[^/.]+$/, "").trim();
+        if (!soundDB[folder]) soundDB[folder] = {};
+        activeFolders.add(folder); touched.add(folder);
+        soundDB[folder][key] = { url: URL.createObjectURL(e.blob), blob: e.blob };
+        await saveEntry(folder, key, e.blob);
+      }
+      renderFoldersUI();
+      if (touched.size) document.getElementById("recordFolderSelect").value = Array.from(touched)[0];
+      document.getElementById("log").innerText = `Uvoženo map: ${touched.size}`;
+    }
+
+    async function checkQrZipParam() {
+      const zipUrl = new URLSearchParams(location.search).get("zip");
+      if (!zipUrl) return;
+      try {
+        document.getElementById("log").innerText = "Prenašam mape iz QR kode...";
+        const res = await fetch(zipUrl);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const blob = await res.blob();
+        await importZipFile(new File([blob], "Pikado_QR.zip", { type: "application/zip" }));
+      } catch (e) {
+        document.getElementById("log").innerText = "QR ZIP prenos ni uspel (CORS/mreža).";
+      }
+    }
+
+    function playHit(key) {
+      lastHitKey = key;
+      document.getElementById("lastTargetBox").innerText = key;
+      if (!isRecording) {
+        const b = document.getElementById("recBtn");
+        b.disabled = false;
+        b.innerText = "POSNEMI ZVOK ZA: " + key;
+      }
+      if (!audioEnabled || isRecording) return;
+      const pool = [];
+      for (const f of activeFolders) {
+        if (soundDB[f]?.[key]) pool.push({ f, url: soundDB[f][key].url });
+      }
+      if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+      if (pool.length) {
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        document.getElementById("log").innerText = `${key} [${chosen.f}]`;
+        currentAudio = new Audio(chosen.url);
+        currentAudio.play();
+      }
+    }
+
+    async function toggleRecording() {
+      const btn = document.getElementById("recBtn");
+      const folder = document.getElementById("recordFolderSelect").value || "Privzeta";
+      if (!isRecording) {
+        if (!lastHitKey) return;
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordingForKey = lastHitKey;
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          if (!soundDB[folder]) soundDB[folder] = {};
+          soundDB[folder][recordingForKey] = { url: URL.createObjectURL(blob), blob };
+          await saveEntry(folder, recordingForKey, blob);
+          renderFoldersUI();
+          btn.classList.remove("recording");
+          btn.innerText = "POSNEMI ZVOK ZA: " + lastHitKey;
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        btn.classList.add("recording");
+        btn.innerText = "USTAVI (" + recordingForKey + ")";
+      } else {
+        isRecording = false;
+        mediaRecorder.stop();
+      }
+    }
+
+    function connectLocalWs() {
+      if (localWs) localWs.close();
+      localWs = new WebSocket("ws://192.168.4.1:81/");
+      localWs.onopen = () => document.getElementById("log").innerText = "Povezano na Local (192.168.4.1)";
+      localWs.onmessage = (ev) => playHit(ev.data.trim());
+    }
+
+    function reconnectTransport() {
+      const mode = document.getElementById("modeSelect").value;
+      const devId = document.getElementById("deviceIdInput").value.trim() || "TARA_01";
+      if (mode === "local") {
+        connectLocalWs();
+      } else {
+        document.getElementById("log").innerText = `Oblak aktiven za temo pikado/${devId}/hits (dodaj MQTT WSS klient).`;
+      }
+    }
+
+    function switchMode() { reconnectTransport(); }
+
+    function enableAudio() {
+      audioEnabled = true;
+      document.getElementById("startBtn").innerText = "ZVOK AKTIVEN";
+      new Audio().play().catch(() => {});
+      reconnectTransport();
+    }
+
+    const urlParams = new URLSearchParams(location.search);
+    if (urlParams.get("id")) document.getElementById("deviceIdInput").value = urlParams.get("id");
+    if (urlParams.get("mode") === "local") document.getElementById("modeSelect").value = "local";
+
+    renderFoldersUI();
+    loadDB().then(checkQrZipParam);
+  </script>
+</body>
+</html>
