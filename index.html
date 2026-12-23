@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="sl">
 <head>
-  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pikado Pro Cloud & Local</title>
@@ -32,8 +31,8 @@
   <div class="box">
     <div style="margin-bottom:8px;">
       Način:
-      <select id="modeSelect" onchange="switchMode()">
-        <option value="cloud">Oblak (Wi-Fi / 4G/5G)</option>
+      <select id="modeSelect" onchange="reconnectTransport()">
+        <option value="cloud">Oblak (Firebase / 4G/5G)</option>
         <option value="local">Local (192.168.4.1)</option>
       </select>
       <input type="text" id="deviceIdInput" value="TARA_01" style="width:110px;" onchange="reconnectTransport()">
@@ -59,7 +58,7 @@
   </div>
 
   <div class="box">
-    <h2>Deljenje map (100% Offline ZIP & QR)</h2>
+    <h2>Deljenje map (100% Offline ZIP &amp; QR)</h2>
     <button style="background:#2979ff;color:#fff;" onclick="exportCheckedFoldersZip()">Izvozi označene mape kot ZIP</button>
     <label class="btn" style="background:#7c4dff;color:#fff;">
       Uvozi ZIP mapo
@@ -75,6 +74,9 @@
   </div>
 
   <script>
+    // Brez poševnice na koncu — mora se ujemati z FIREBASE_BASE_URL v esp_pikado.ino
+    const FIREBASE_DB = "https://pikado-pro-default-rtdb.europe-west1.firebasedatabase.app";
+
     const DB_NAME = "PikadoCloudDB";
     const STORE_NAME = "audio_entries";
     let soundDB = { "Privzeta": {} };
@@ -87,7 +89,12 @@
     let audioChunks = [];
     let isRecording = false;
     let recordingForKey = null;
+
     let localWs = null;
+    let firebaseEs = null;
+    let firebaseReconnectTimer = null;
+    let lastSeenTs = null;
+    let isInitialCloudSync = true;
 
     // Vgrajen offline ZIP (STORE)
     const crcTable = new Uint32Array(256);
@@ -365,71 +372,81 @@
     }
 
     function connectLocalWs() {
-      if (localWs) localWs.close();
+      if (localWs) { localWs.close(); localWs = null; }
       localWs = new WebSocket("ws://192.168.4.1:81/");
       localWs.onopen = () => document.getElementById("log").innerText = "Povezano na Local (192.168.4.1)";
       localWs.onmessage = (ev) => playHit(ev.data.trim());
+      localWs.onerror = () => document.getElementById("log").innerText = "Local WS ni dosegljiv.";
     }
 
-    
+    function handleFirebasePayload(data) {
+      if (!data || typeof data !== "object") return;
+      const hit = data.hit ? String(data.hit).trim() : null;
+      const ts = data.ts !== undefined ? Number(data.ts) : null;
+      if (!hit) return;
 
-    let mqttClient = null;
-    const MQTT_WSS_URL = "wss://broker.emqx.io:8084/mqtt"; // ali tvoj HiveMQ Cloud WSS URL
-    
+      // Ob prvem odprtju strani samo zabeleži zadnji ts, da ne predvaja starega zadetka
+      if (isInitialCloudSync) {
+        isInitialCloudSync = false;
+        lastSeenTs = ts;
+        return;
+      }
+
+      if (ts !== null && ts === lastSeenTs) return;
+      lastSeenTs = ts;
+      playHit(hit);
+    }
+
+    function connectFirebaseCloud(devId) {
+      if (firebaseEs) { firebaseEs.close(); firebaseEs = null; }
+      if (firebaseReconnectTimer) { clearTimeout(firebaseReconnectTimer); firebaseReconnectTimer = null; }
+
+      const base = FIREBASE_DB.replace(/\/+$/, "");
+      const url = `${base}/pikado/${encodeURIComponent(devId)}.json`;
+      isInitialCloudSync = true;
+      document.getElementById("log").innerText = `Povezujem na Firebase (${devId})...`;
+
+      firebaseEs = new EventSource(url);
+      firebaseEs.addEventListener("put", (ev) => {
+        try {
+          const parsed = JSON.parse(ev.data);
+          handleFirebasePayload(parsed?.data);
+        } catch (_) {}
+      });
+      firebaseEs.addEventListener("patch", (ev) => {
+        try {
+          const parsed = JSON.parse(ev.data);
+          handleFirebasePayload(parsed?.data);
+        } catch (_) {}
+      });
+      firebaseEs.onopen = () => {
+        document.getElementById("log").innerText = `Povezano na Firebase (${devId})`;
+      };
+      firebaseEs.onerror = () => {
+        if (firebaseEs) { firebaseEs.close(); firebaseEs = null; }
+        document.getElementById("log").innerText = "Firebase povezava prekinjena, obnavljam...";
+        firebaseReconnectTimer = setTimeout(() => {
+          if (document.getElementById("modeSelect").value === "cloud") {
+            connectFirebaseCloud(devId);
+          }
+        }, 2500);
+      };
+    }
+
     function reconnectTransport() {
       const mode = document.getElementById("modeSelect").value;
       const devId = document.getElementById("deviceIdInput").value.trim() || "TARA_01";
-    
+
       if (localWs) { localWs.close(); localWs = null; }
-      if (mqttClient) { mqttClient.end(true); mqttClient = null; }
-    
+      if (firebaseEs) { firebaseEs.close(); firebaseEs = null; }
+      if (firebaseReconnectTimer) { clearTimeout(firebaseReconnectTimer); firebaseReconnectTimer = null; }
+
       if (mode === "local") {
         connectLocalWs();
-        return;
+      } else {
+        connectFirebaseCloud(devId);
       }
-    
-      const topic = `pikado/${devId}/hits`;
-      document.getElementById("log").innerText = `Povezujem na ${topic}...`;
-      mqttClient = mqtt.connect(MQTT_WSS_URL, {
-        clientId: "pikado-web-" + Math.random().toString(16).slice(2, 8),
-        clean: true
-      });
-    
-      mqttClient.on("connect", () => {
-        mqttClient.subscribe(topic);
-        document.getElementById("log").innerText = `Povezano na oblak (${topic})`;
-      });
-      mqttClient.on("message", (_t, payload) => {
-        playHit(payload.toString().trim());
-      });
-      mqttClient.on("error", () => {
-        document.getElementById("log").innerText = "Napaka MQTT povezave.";
-      });
     }
-
-    
-    const FIREBASE_DB = "https://TVOJ-PROJEKT.firebasedatabase.app";
-    let lastSeenTs = 0;
-    
-    function startCloudSync() {
-      const devId = (document.getElementById("deviceIdInput").value || "TARA_01").trim();
-      const url = `${FIREBASE_DB}/pikado/${devId}.json`;
-    
-      // Najbolj zanesljiv način v vseh brskalnikih (brez posebnih SDK-jev):
-      const es = new EventSource(url);
-      es.addEventListener("put", (e) => {
-        try {
-          const body = JSON.parse(e.data);
-          const data = body?.data;
-          if (data?.hit && data.ts && data.ts !== lastSeenTs) {
-            lastSeenTs = data.ts;
-            playHit(String(data.hit));
-          }
-        } catch (_) {}
-      });
-    }
-
-    function switchMode() { reconnectTransport(); }
 
     function enableAudio() {
       audioEnabled = true;
