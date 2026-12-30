@@ -508,8 +508,13 @@
       <div class="card">
         <h2>
           <span>📋 Nastavljena polja</span>
-          <button class="btn-sm btn-red" style="color:#fff;" onclick="clearBoardMap()">Počisti vse</button>
+          <div class="row" style="gap:4px;">
+            <button class="btn-sm btn-secondary" onclick="loadBoardMapFromCloud(true)">🔄</button>
+            <button class="btn-sm btn-blue" onclick="pushFullBoardMapToCloud()">☁️ Shrani</button>
+            <button class="btn-sm btn-red" style="color:#fff;" onclick="clearBoardMap()">Počisti</button>
+          </div>
         </h2>
+        <div class="hint" id="boardMapSyncStatus" style="margin:0 0 8px;color:var(--cyan);">☁️ Povezujem seznam polj z oblakom...</div>
         <div id="mapList"></div>
       </div>
     </section>
@@ -1327,27 +1332,111 @@
       const cur = getMapping(pin);
       el.textContent = cur ? `Trenutno: ${pin} → ${cur.label} (${cur.points} točk)` : `Izbran pin: ${pin} (še ni nastavljen)`;
     }
-    function saveBoardMapToCloud() {
+    let boardMapEs = null;
+
+    function setBoardMapSyncStatus(text) {
+      const el = document.getElementById("boardMapSyncStatus");
+      if (el) el.textContent = text;
+    }
+
+    function savePinToCloud(pin, entry) {
       const base = FIREBASE_DB.replace(/\/+$/, "");
-      fetch(`${base}/pikado/board_map.json`, {
+      fetch(`${base}/pikado/board_map/${encodeURIComponent(pin)}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(settings.boardMap)
-      }).catch(() => {});
+        body: JSON.stringify(entry)
+      })
+        .then(r => {
+          if (r.ok) setBoardMapSyncStatus(`☁️ Sinhronizirano v oblak (${Object.keys(settings.boardMap).length} polj)`);
+        })
+        .catch(() => setBoardMapSyncStatus("⚠️ Shranjeno samo lokalno (ni povezave z oblakom)"));
     }
-    async function loadBoardMapFromCloud() {
+
+    function deletePinFromCloud(pin) {
+      const base = FIREBASE_DB.replace(/\/+$/, "");
+      fetch(`${base}/pikado/board_map/${encodeURIComponent(pin)}.json`, {
+        method: "DELETE"
+      })
+        .then(r => {
+          if (r.ok) setBoardMapSyncStatus(`☁️ Sinhronizirano v oblak (${Object.keys(settings.boardMap).length} polj)`);
+        })
+        .catch(() => {});
+    }
+
+    async function pushFullBoardMapToCloud() {
+      const base = FIREBASE_DB.replace(/\/+$/, "");
+      const count = Object.keys(settings.boardMap || {}).length;
+      if (!count) return toast("Ni lokalnih polj za pošiljanje.");
+      try {
+        const r = await fetch(`${base}/pikado/board_map.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(settings.boardMap)
+        });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        toast(`☁️ Poslanih ${count} polj v oblak!`);
+        setBoardMapSyncStatus(`☁️ Sinhronizirano v oblak (${count} polj)`);
+      } catch (e) {
+        toast("⚠️ Napaka pri shranjevanju: " + e.message);
+      }
+    }
+
+    function applyCloudBoardMapEvent(parsed) {
+      if (!parsed || typeof parsed !== "object") return;
+      const p = parsed.path || "/";
+      const val = parsed.data;
+      if (p === "/") {
+        settings.boardMap = (val && typeof val === "object") ? { ...val } : {};
+      } else {
+        const pin = p.replace(/^\/+/, "");
+        if (pin && !pin.includes("/")) {
+          if (val === null) delete settings.boardMap[pin];
+          else if (typeof val === "object") settings.boardMap[pin] = val;
+        }
+      }
+      saveSettings();
+      renderMapTab();
+      renderRecentGrid();
+      renderSoundsTab();
+      setBoardMapSyncStatus(`☁️ Sinhronizirano v živo (${Object.keys(settings.boardMap).length} polj)`);
+    }
+
+    function subscribeBoardMapCloud() {
+      if (boardMapEs) { boardMapEs.close(); boardMapEs = null; }
+      if (typeof EventSource === "undefined") {
+        loadBoardMapFromCloud(false);
+        return;
+      }
+      const base = FIREBASE_DB.replace(/\/+$/, "");
+      boardMapEs = new EventSource(`${base}/pikado/board_map.json`);
+      boardMapEs.addEventListener("put", (e) => {
+        try { applyCloudBoardMapEvent(JSON.parse(e.data)); } catch (_) {}
+      });
+      boardMapEs.addEventListener("patch", (e) => {
+        try { applyCloudBoardMapEvent(JSON.parse(e.data)); } catch (_) {}
+      });
+      boardMapEs.onerror = () => {
+        loadBoardMapFromCloud(false);
+      };
+    }
+
+    async function loadBoardMapFromCloud(showToast = false) {
       const base = FIREBASE_DB.replace(/\/+$/, "");
       try {
         const r = await fetch(`${base}/pikado/board_map.json`, { cache: "no-store" });
         if (!r.ok) return;
         const data = await r.json();
-        if (data && typeof data === "object" && Object.keys(data).length) {
-          settings.boardMap = { ...data, ...settings.boardMap };
-          saveSettings();
-          renderMapTab();
-          renderRecentGrid();
-        }
-      } catch (_) {}
+        settings.boardMap = (data && typeof data === "object") ? { ...data } : {};
+        saveSettings();
+        renderMapTab();
+        renderRecentGrid();
+        renderSoundsTab();
+        const cnt = Object.keys(settings.boardMap).length;
+        setBoardMapSyncStatus(`☁️ Sinhronizirano z oblakom (${cnt} polj)`);
+        if (showToast) toast(`☁️ Osveženo: ${cnt} polj iz oblaka`);
+      } catch (_) {
+        setBoardMapSyncStatus("⚠️ Ni povezave z oblakom (uporabljam lokalna polja)");
+      }
     }
 
     function assignMapping(pin, num, mult) {
@@ -1355,9 +1444,10 @@
       if (!pin) return toast("Najprej zadeni polje ali vpiši pin kodo!");
       const points = num === 0 ? 0 : (num >= 25 ? num : num * mult);
       const label = formatMapLabel(num, mult);
-      settings.boardMap[pin] = { num, mult: num >= 25 || num === 0 ? 1 : mult, points, label };
+      const entry = { num, mult: num >= 25 || num === 0 ? 1 : mult, points, label };
+      settings.boardMap[pin] = entry;
       saveSettings();
-      saveBoardMapToCloud();
+      savePinToCloud(pin, entry);
       renderMapTab();
       renderRecentGrid();
       renderSoundsTab();
@@ -1413,13 +1503,15 @@
     function wizardPrev() { if (wizardIdx > 0) wizardIdx--; updateWizardUI(); }
 
     function clearBoardMap() {
-      if (!confirm("Izbrišem VSA nastavljena polja tarče?")) return;
+      if (!confirm("Izbrišem VSA nastavljena polja tarče na vseh telefonih?")) return;
       settings.boardMap = {};
       saveSettings();
-      saveBoardMapToCloud();
+      const base = FIREBASE_DB.replace(/\/+$/, "");
+      fetch(`${base}/pikado/board_map.json`, { method: "DELETE" }).catch(() => {});
       renderMapTab();
       renderRecentGrid();
       renderSoundsTab();
+      setBoardMapSyncStatus("☁️ Sinhronizirano v oblak (0 polj)");
     }
 
     function renderMapTab() {
@@ -1463,7 +1555,7 @@
         del.onclick = () => {
           delete settings.boardMap[pin];
           saveSettings();
-          saveBoardMapToCloud();
+          deletePinFromCloud(pin);
           renderMapTab();
           renderRecentGrid();
           renderSoundsTab();
@@ -2279,8 +2371,8 @@
       renderRecentGrid();
       renderMapTab();
       renderGame();
+      subscribeBoardMapCloud(); // TAKOJ sinhroniziraj nastavljena polja v živo!
       loadDB().then(() => {
-        loadBoardMapFromCloud();
         loadDriveScriptUrlFromCloud();
         updateShareLink();
         renderDiag();

@@ -1,5 +1,5 @@
 // Pikado Pro Service Worker (network-first za aplikacijo, nikoli ne predpomni Firebase/Drive/AppsScript!)
-const CACHE_NAME = "pikado-pro-v5";
+const CACHE_NAME = "pikado-pro-v6";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
