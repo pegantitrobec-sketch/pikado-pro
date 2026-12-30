@@ -27,58 +27,24 @@
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0;
-      padding: 0;
+      margin: 0; padding: 0;
       background: radial-gradient(circle at top, #161f30 0%, var(--bg) 52%);
       color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
     }
-    .app {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 12px 12px 86px;
-    }
+    .app { max-width: 560px; margin: 0 auto; padding: 10px 12px 88px; }
 
     /* HEADER */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 4px 2px 10px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 19px;
-      letter-spacing: -0.3px;
-    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 2px 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 19px; letter-spacing: -0.3px; }
     .conn-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      max-width: 230px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600;
+      color: var(--muted); max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #546078;
-      flex-shrink: 0;
-    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #546078; flex-shrink: 0; }
     .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
     .dot.local { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
     .dot.warn { background: var(--yellow); }
@@ -86,80 +52,51 @@
 
     /* CARDS */
     .card {
-      background: rgba(20, 25, 35, 0.92);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
+      background: rgba(20, 25, 35, 0.94); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
     }
     .card h2 {
-      margin: 0 0 10px;
-      font-size: 14px;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: var(--cyan);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.7px;
+      color: var(--cyan); display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
+
+    /* SEGMENTED CONTROL */
+    .seg {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: #0f141e; border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin-bottom: 10px;
+    }
+    .seg button {
+      background: transparent; color: var(--muted); padding: 9px 10px; font-size: 14px; border-radius: 9px;
+    }
+    .seg button.active { background: var(--cyan); color: #05070a; }
+    .seg-4 { grid-template-columns: repeat(4, 1fr); }
+    .seg-3 { grid-template-columns: repeat(3, 1fr); }
 
     /* TARGET STAGE */
     .stage {
-      text-align: center;
-      padding: 20px 14px;
-      position: relative;
-      overflow: hidden;
+      text-align: center; padding: 16px 14px; position: relative; overflow: hidden;
       background: linear-gradient(160deg, #161e2e 0%, #101520 100%);
     }
-    .stage.flash {
-      animation: hitFlash 0.45s ease-out;
-    }
+    .stage.flash { animation: hitFlash 0.4s ease-out; }
+    .stage.bust { animation: bustFlash 0.6s ease-out; }
     @keyframes hitFlash {
       0% { box-shadow: 0 0 0 0 rgba(0,229,255,0.65), inset 0 0 36px rgba(0,229,255,0.35); border-color: var(--cyan); }
-      100% { box-shadow: 0 0 0 18px rgba(0,229,255,0), inset 0 0 0 rgba(0,229,255,0); border-color: var(--border); }
+      100% { box-shadow: 0 0 0 16px rgba(0,229,255,0), inset 0 0 0 rgba(0,229,255,0); border-color: var(--border); }
     }
-    .stage-label {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: var(--muted);
-      min-height: 18px;
+    @keyframes bustFlash {
+      0% { box-shadow: inset 0 0 44px rgba(255,82,82,0.55); border-color: var(--red); }
+      100% { box-shadow: none; border-color: var(--border); }
     }
-    .stage-hit {
-      font-size: 56px;
-      font-weight: 900;
-      letter-spacing: -1px;
-      line-height: 1.05;
-      margin: 6px 0;
-      color: #fff;
-      text-shadow: 0 0 24px rgba(0,229,255,0.28);
-    }
-    .stage-sub {
-      font-size: 14px;
-      color: var(--yellow);
-      font-weight: 600;
-      min-height: 20px;
-    }
+    .stage-label { font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); min-height: 16px; }
+    .stage-hit { font-size: 54px; font-weight: 900; letter-spacing: -1px; line-height: 1.05; margin: 4px 0; color: #fff; text-shadow: 0 0 24px rgba(0,229,255,0.28); }
+    .stage-sub { font-size: 13px; color: var(--yellow); font-weight: 600; min-height: 18px; }
 
     /* BUTTONS & INPUTS */
     button, label.btn, a.btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      border: none;
-      border-radius: 12px;
-      padding: 13px 16px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      color: #05070a;
-      background: var(--green);
-      transition: transform 0.08s ease, opacity 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      width: 100%; border: none; border-radius: 12px; padding: 12px 14px;
+      font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none;
+      color: #05070a; background: var(--green); transition: transform 0.08s ease, opacity 0.15s ease;
     }
     button:active, label.btn:active, a.btn:active { transform: scale(0.98); opacity: 0.9; }
     button:disabled { background: #262e3d; color: #67748b; cursor: not-allowed; }
@@ -168,264 +105,190 @@
     .btn-purple { background: var(--purple); color: #fff; }
     .btn-drive { background: var(--drive); color: #fff; }
     .btn-red { background: var(--red); color: #fff; }
-    .btn-sm {
-      width: auto;
-      padding: 8px 12px;
-      font-size: 13px;
-      border-radius: 10px;
-    }
-    .btn-icon {
-      width: auto;
-      padding: 7px 10px;
-      font-size: 14px;
-      border-radius: 9px;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
+    .btn-orange { background: var(--orange); color: #05070a; }
+    .btn-sm { width: auto; padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+    .btn-icon { width: auto; padding: 6px 9px; font-size: 14px; border-radius: 9px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .btn-icon.danger { color: var(--red); }
     .btn-icon.play { color: var(--green); }
-    #recBtn.recording {
-      background: var(--orange);
-      color: #000;
-      animation: recPulse 1s infinite;
-    }
+    #recBtn.recording { background: var(--orange); color: #000; animation: recPulse 1s infinite; }
     @keyframes recPulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
 
     input[type="file"] { display: none; }
     input[type="text"], input[type="url"], select {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #0f141e;
-      color: var(--text);
-      font-size: 15px;
-      outline: none;
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0f141e; color: var(--text); font-size: 14px; outline: none;
     }
-    input[type="text"]:focus, input[type="url"]:focus, select:focus {
-      border-color: var(--cyan);
-    }
+    input[type="text"]:focus, input[type="url"]:focus, select:focus { border-color: var(--cyan); }
     input[type="range"] { accent-color: var(--cyan); width: 100%; }
 
     .row { display: flex; gap: 8px; align-items: center; }
     .row > * { min-width: 0; }
     .stack { display: flex; flex-direction: column; gap: 8px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 
-    /* CHIPS / PILLS */
-    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    /* CHIPS */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
-      width: auto;
-      padding: 8px 13px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      background: var(--surface-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      cursor: pointer;
+      width: auto; padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); cursor: pointer;
     }
-    .chip.on {
-      background: rgba(0, 230, 118, 0.16);
-      color: var(--green);
-      border-color: var(--green);
+    .chip.on { background: rgba(0,230,118,0.16); color: var(--green); border-color: var(--green); }
+    .chip.sel { background: rgba(0,229,255,0.16); color: var(--cyan); border-color: var(--cyan); }
+
+    /* 10-SLOT RECENT HITS GRID */
+    .recent-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .hit-slot {
+      background: #0f141e; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 4px; text-align: center; min-height: 44px; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      color: var(--text); font-weight: 800; font-size: 15px;
     }
-    .chip.hit {
-      background: rgba(0, 229, 255, 0.12);
-      color: var(--cyan);
-      border-color: rgba(0, 229, 255, 0.35);
-      padding: 6px 11px;
-      font-size: 12px;
+    .hit-slot.empty { color: #3d485e; cursor: default; font-weight: 600; }
+    .hit-slot.newest { border-color: var(--cyan); background: rgba(0,229,255,0.12); color: var(--cyan); }
+    .hit-slot small { font-size: 9px; color: var(--muted); font-weight: 700; line-height: 1; margin-bottom: 2px; }
+
+    /* 301 SCOREBOARD */
+    .players-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .players-grid.single { grid-template-columns: 1fr; }
+    .player-card {
+      background: #0f141e; border: 2px solid var(--border); border-radius: 14px;
+      padding: 10px 10px 9px; text-align: center; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .player-card.active {
+      border-color: var(--cyan);
+      background: linear-gradient(170deg, #132234 0%, #0e141f 100%);
+      box-shadow: 0 0 16px rgba(0,229,255,0.2);
+    }
+    .player-card.winner {
+      border-color: var(--yellow);
+      background: linear-gradient(170deg, #2d2508 0%, #14120a 100%);
+      box-shadow: 0 0 18px rgba(255,214,0,0.3);
+    }
+    .p-name {
+      font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase;
+      letter-spacing: 0.5px; background: transparent; border: none; text-align: center;
+      width: 100%; padding: 2px; outline: none;
+    }
+    .player-card.active .p-name { color: var(--cyan); }
+    .p-score { font-size: 42px; font-weight: 900; line-height: 1.05; margin: 2px 0; color: #fff; }
+    .p-darts { display: flex; justify-content: center; gap: 4px; margin: 5px 0 4px; }
+    .p-dart {
+      min-width: 34px; height: 24px; border-radius: 6px; font-size: 11px; font-weight: 800;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+      display: inline-flex; align-items: center; justify-content: center; padding: 0 4px;
+    }
+    .p-dart.filled { background: rgba(0,230,118,0.16); border-color: var(--green); color: var(--green); }
+    .p-stats { font-size: 11px; color: var(--muted); }
+    .win-banner {
+      display: none; text-align: center; padding: 12px; border-radius: 12px; margin-bottom: 10px;
+      background: rgba(255,214,0,0.16); border: 1px solid var(--yellow); color: var(--yellow);
+      font-size: 17px; font-weight: 900;
     }
 
-    /* AUDIO CONTROL BAR */
+    /* AUDIO BAR */
     .audio-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px;
     }
-    .audio-bar .vol-wrap { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+    .audio-bar .vol-wrap { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
     .sound-unlocked #unlockWrap { display: none; }
     #audioBarWrap { display: none; }
     .sound-unlocked #audioBarWrap { display: block; }
 
-    /* CHALLENGE MODE */
-    .challenge-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: #101622;
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-top: 10px;
-      font-size: 13px;
-    }
-    .challenge-target { font-size: 18px; font-weight: 800; color: var(--yellow); }
-
-    /* FOLDER / SOUND LIST */
+    /* FOLDERS & SOUND LIST */
     .folder-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 10px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      margin-bottom: 6px;
-      border: 1px solid transparent;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 10px; border-radius: 10px; background: var(--surface-2);
+      margin-bottom: 6px; border: 1px solid transparent; cursor: pointer;
     }
     .folder-row.active { border-color: rgba(0,230,118,0.45); }
-    .folder-row label {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      flex: 1;
-      text-align: left;
-    }
+    .folder-row.viewing { box-shadow: inset 3px 0 0 var(--cyan); }
+    .folder-row label { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 14px; cursor: pointer; flex: 1; text-align: left; }
     .folder-row input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--green); }
+    .folder-group-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 800; color: var(--cyan); text-transform: uppercase;
+      letter-spacing: 0.6px; padding: 8px 4px 4px; border-bottom: 1px solid var(--border); margin-top: 6px;
+    }
     .sound-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 6px;
-      border-bottom: 1px solid #222a3a;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 4px; border-bottom: 1px solid #202838;
     }
     .sound-item:last-child { border-bottom: none; }
     .sound-meta { text-align: left; min-width: 0; flex: 1; }
-    .sound-key { font-weight: 800; font-size: 14px; color: #fff; }
-    .sound-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sound-key { font-weight: 800; font-size: 15px; color: #fff; }
+    .sound-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      color: var(--muted);
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px;
+      border-radius: 999px; background: var(--surface-2); color: var(--muted);
     }
     .badge.open { background: rgba(0,230,118,0.16); color: var(--green); }
     .badge.lock { background: rgba(255,145,0,0.16); color: var(--orange); }
 
+    /* MAPPING NUMBER PAD */
+    .num-btn {
+      padding: 10px 4px; border-radius: 10px; font-size: 15px; font-weight: 800;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .num-btn.active { background: var(--cyan); color: #05070a; border-color: var(--cyan); }
+    .wizard-box {
+      background: linear-gradient(150deg, #132538 0%, #101622 100%);
+      border: 1px solid var(--cyan); border-radius: 14px; padding: 14px; text-align: center;
+    }
+    .wizard-target { font-size: 38px; font-weight: 900; color: var(--yellow); margin: 4px 0; }
+    .map-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface-2); padding: 7px 10px; border-radius: 9px; margin-bottom: 5px; font-size: 14px;
+    }
+
     /* ALERTS / HINTS */
-    .hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+    .hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 6px; }
     .warn {
-      background: rgba(255, 145, 0, 0.12);
-      border: 1px solid rgba(255, 145, 0, 0.45);
-      color: #ffd180;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      line-height: 1.4;
-      margin-top: 8px;
-      display: none;
+      background: rgba(255,145,0,0.12); border: 1px solid rgba(255,145,0,0.45);
+      color: #ffd180; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.4; margin-top: 8px; display: none;
     }
     .warn a { color: var(--cyan); font-weight: 700; }
     .err-box {
-      background: rgba(255, 82, 82, 0.12);
-      border: 1px solid rgba(255, 82, 82, 0.45);
-      color: #ff9e9e;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      line-height: 1.4;
-      margin-top: 8px;
-      display: none;
+      background: rgba(255,82,82,0.12); border: 1px solid rgba(255,82,82,0.45);
+      color: #ff9e9e; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.4; margin-top: 8px; display: none;
+    }
+    .status-box {
+      background: #0f141e; border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; font-size: 12px; color: var(--cyan); font-weight: 700; margin-top: 8px; display: none;
     }
 
-    /* TABS */
+    /* TABS & BOTTOM NAV */
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
     .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(11, 14, 20, 0.96);
-      border-top: 1px solid var(--border);
-      backdrop-filter: blur(12px);
-      display: flex;
-      justify-content: center;
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-      z-index: 50;
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(11,14,20,0.97); border-top: 1px solid var(--border);
+      backdrop-filter: blur(12px); display: flex; justify-content: center;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); z-index: 50;
     }
-    .bottom-nav-inner {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      width: 100%;
-      max-width: 540px;
-    }
+    .bottom-nav-inner { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; max-width: 560px; }
     .nav-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      padding: 8px 4px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
+      background: transparent; color: var(--muted); border: none; padding: 7px 2px;
+      border-radius: 11px; font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
     }
     .nav-btn span.ico { font-size: 18px; line-height: 1; }
-    .nav-btn.active {
-      background: rgba(0, 229, 255, 0.13);
-      color: var(--cyan);
-    }
+    .nav-btn.active { background: rgba(0,229,255,0.13); color: var(--cyan); }
 
-    /* QR BOX */
-    .qr-preview {
-      background: #fff;
-      padding: 10px;
-      border-radius: 12px;
-      display: inline-block;
-      margin: 8px auto 4px;
-    }
+    .qr-preview { background: #fff; padding: 10px; border-radius: 12px; display: inline-block; margin: 8px auto 4px; }
     .qr-preview img { display: block; width: 170px; height: 170px; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; word-break: break-all; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; word-break: break-all; }
     details summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--muted); padding: 4px 0; }
-    .diag-grid {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 4px 12px;
-      font-size: 12px;
-      margin-top: 8px;
-      text-align: left;
-    }
+    .diag-grid { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 12px; margin-top: 8px; text-align: left; }
     .diag-grid b { color: var(--muted); }
     .toast {
-      position: fixed;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1d2738;
-      border: 1px solid var(--cyan);
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
-      z-index: 100;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-      max-width: 92vw;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+      background: #1d2738; border: 1px solid var(--cyan); color: #fff;
+      padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 100; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s; max-width: 92vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .toast.show { opacity: 1; }
   </style>
@@ -437,7 +300,7 @@
     <!-- TOP BAR -->
     <div class="topbar">
       <div class="brand">🎯 Pikado Pro</div>
-      <div class="conn-pill" id="connPill" title="Stanje povezave">
+      <div class="conn-pill" id="connPill">
         <span class="dot" id="connDot"></span>
         <span id="connText">Zaganjam...</span>
       </div>
@@ -445,35 +308,95 @@
 
     <!-- ================= TAB 1: IGRA ================= -->
     <section id="tab-play" class="tab-panel active">
+      <div class="seg">
+        <button id="playModeFreeBtn" class="active" onclick="setPlayMode('free')">🎯 Prosto</button>
+        <button id="playMode301Btn" onclick="setPlayMode('x01')">🏆 Igra 301 / 501</button>
+      </div>
+
+      <!-- HIT STAGE -->
       <div class="card stage" id="hitStage">
         <div class="stage-label" id="stageLabel">ČAKAM ZADETEK</div>
         <div class="stage-hit" id="stageHit">—</div>
         <div class="stage-sub" id="stageSub">Povezava se vzpostavi samodejno.</div>
+        <div id="unmappedQuickBar" style="display:none;margin-top:8px;">
+          <button class="btn-sm btn-orange" onclick="openMapForLastPin()">🗺️ Nastavi vrednost za <span id="unmappedPinTxt"></span></button>
+        </div>
       </div>
 
       <div id="mixedWarn" class="warn">
-        ⚠️ Na <b>https://</b> strani brskalnik blokira neposredni <code>ws://192.168.4.1:81/</code>.<br>
-        Če si na Wi-Fi <b>Pikado</b> (geslo <code>12345678</code>), odpri: <a href="http://192.168.4.1/">http://192.168.4.1/</a>
+        ⚠️ Na <b>https://</b> strani brskalnik blokira neposredni <code>ws://192.168.4.1:81/</code>. Na Wi-Fi <b>Pikado</b> (<code>12345678</code>) odpri: <a href="http://192.168.4.1/">http://192.168.4.1/</a>
       </div>
 
-      <div class="card">
+      <!-- AUDIO BAR -->
+      <div class="card" style="padding:10px 12px;">
         <div id="unlockWrap">
           <button id="unlockBtn" onclick="unlockAudio()">🔊 VKLOP ZVOKA (1 klik)</button>
-          <div class="hint" style="text-align:center;">Brskalnik dovoli samodejno predvajanje šele po prvem dotiku. Zadetki se vidijo že takoj!</div>
         </div>
         <div id="audioBarWrap">
           <div class="audio-bar">
-            <button class="btn-icon" id="muteBtn" onclick="toggleMute()" title="Utišaj">🔊</button>
+            <button class="btn-icon" id="muteBtn" onclick="toggleMute()" title="Utišaj / Zvok">🔊</button>
             <div class="vol-wrap">
               <input type="range" id="volSlider" min="0" max="1" step="0.05" value="1" oninput="setVolume(this.value)">
               <span id="volText">100%</span>
             </div>
-            <button class="btn-icon" id="overlapBtn" onclick="toggleOverlap()" title="Način predvajanja">✂️</button>
+            <button class="btn-icon" id="overlapBtn" onclick="toggleOverlap()" title="Prekini / Prekrivaj">✂️</button>
           </div>
-          <div class="hint" id="overlapHint" style="margin-top:6px;">Način: <b>Prekini prejšnji zvok</b> (tapni ✂️ za prekrivanje).</div>
         </div>
       </div>
 
+      <!-- 301 / 501 GAME PANEL -->
+      <div id="x01Panel" class="card" style="display:none;">
+        <div id="winBanner" class="win-banner"></div>
+
+        <div class="players-grid" id="playersGrid"></div>
+
+        <div class="grid-4" style="margin-top:10px;">
+          <button class="btn-secondary btn-sm" style="width:100%;" onclick="gameMiss()">0 Mimo</button>
+          <button class="btn-orange btn-sm" style="width:100%;" id="undoBtn" onclick="gameUndo()" disabled>↩️ Nazaj</button>
+          <button class="btn-secondary btn-sm" style="width:100%;" onclick="gameNextPlayer()">⏭️ Dalje</button>
+          <button class="btn-red btn-sm" style="width:100%;" onclick="gameReset()">🔄 Reset</button>
+        </div>
+
+        <details style="margin-top:10px;">
+          <summary>⚙️ Nastavitve igre (igralci, 301/501, Double-Out)</summary>
+          <div class="stack" style="margin-top:8px;">
+            <div>
+              <div class="hint" style="margin:0 0 4px;">Število igralcev</div>
+              <div class="seg seg-4" style="margin:0;">
+                <button id="pc1" onclick="setPlayerCount(1)">1</button>
+                <button id="pc2" onclick="setPlayerCount(2)">2</button>
+                <button id="pc3" onclick="setPlayerCount(3)">3</button>
+                <button id="pc4" onclick="setPlayerCount(4)">4</button>
+              </div>
+            </div>
+            <div>
+              <div class="hint" style="margin:0 0 4px;">Začetne točke</div>
+              <div class="seg seg-4" style="margin:0;">
+                <button id="st101" onclick="setStartScore(101)">101</button>
+                <button id="st301" onclick="setStartScore(301)">301</button>
+                <button id="st501" onclick="setStartScore(501)">501</button>
+                <button id="st701" onclick="setStartScore(701)">701</button>
+              </div>
+            </div>
+            <div class="grid-2">
+              <button class="btn-sm btn-secondary" style="width:100%;" id="doubleOutBtn" onclick="toggleDoubleOut()">Zaključek: Single-Out</button>
+              <button class="btn-sm btn-secondary" style="width:100%;" id="gameMuteBtn" onclick="toggleMute()">🔊 Zvok vklopljen</button>
+            </div>
+            <div class="hint" style="margin:0;">Ime igralca lahko spremeniš neposredno s klikom na ime v okvirčku.</div>
+          </div>
+        </details>
+      </div>
+
+      <!-- 10-SLOT RECENT HITS -->
+      <div class="card">
+        <h2>
+          <span>🕒 Zadnjih 10 zadetkov</span>
+          <button class="btn-sm btn-secondary" onclick="simulateHit()">🎯 Test</button>
+        </h2>
+        <div class="recent-grid" id="recentGrid"></div>
+      </div>
+
+      <!-- ACTIVE FOLDERS -->
       <div class="card">
         <h2>
           <span>📁 Aktivne mape (Random Mix)</span>
@@ -481,28 +404,7 @@
         </h2>
         <div class="chips" id="playFolderChips"></div>
         <div id="emptyDriveCta" style="display:none;margin-top:10px;">
-          <button class="btn-drive" onclick="downloadAllFromDrive()">⬇️ Prenesi zvoke iz Google Drive mape</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>
-          <span>🕒 Zadnji zadetki</span>
-          <button class="btn-sm btn-secondary" onclick="simulateHit()">🎯 Test</button>
-        </h2>
-        <div class="chips" id="recentHits">
-          <span class="hint" style="margin:0;">Še ni zadetkov v tej seji.</span>
-        </div>
-
-        <div class="challenge-box">
-          <div style="text-align:left;">
-            <div style="font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;">Mini izziv</div>
-            <div id="challengeText" class="challenge-target">Izključen</div>
-          </div>
-          <div class="row">
-            <span id="streakBadge" class="badge">🔥 0</span>
-            <button class="btn-sm btn-secondary" id="challengeBtn" onclick="toggleChallenge()">Vklopi</button>
-          </div>
+          <button class="btn-drive" onclick="downloadAllFromDrive()">⬇️ Prenesi vse zvoke iz Google Drive</button>
         </div>
       </div>
     </section>
@@ -513,32 +415,23 @@
         <h2>🎙️ Hitro snemanje</h2>
         <div class="stack">
           <div class="row">
-            <select id="recordFolderSelect" onchange="renderSoundsTab()"></select>
+            <select id="recordFolderSelect" onchange="onRecordFolderChange()"></select>
             <span id="lockBadge" class="badge open" style="white-space:nowrap;">🔓 Odklenjeno</span>
           </div>
-
           <div class="row">
-            <input type="text" id="targetKeyInput" placeholder="Koda polja (npr. 1-18)" oninput="syncTargetKey(this.value)">
+            <input type="text" id="targetKeyInput" placeholder="Koda polja (npr. 8-12)" oninput="syncTargetKey(this.value)">
             <button class="btn-sm btn-secondary" onclick="useLastHit()">Zadnji</button>
           </div>
-
-          <div class="row">
-            <input type="text" id="targetLabelInput" placeholder="Ime polja (neobvezno, npr. Double 1)" onchange="saveLabelForCurrentKey(this.value)">
-          </div>
-
-          <div class="chips" id="quickKeyChips"></div>
-
           <button id="recBtn" class="btn-red" onclick="toggleRecording()">🎙️ POSNEMI ZVOK</button>
           <div id="recError" class="err-box"></div>
           <div id="webviewWarn" class="warn">
-            ⚠️ Kaže, da uporabljaš vgrajen brskalnik znotraj druge aplikacije (Messenger/QR/GitHub), ki pogosto blokira mikrofon. Odpri stran v <b>Chrome</b> ali <b>Safari</b>!
+            ⚠️ Kaže na vgrajen brskalnik (Messenger/QR/GitHub), ki pogosto blokira mikrofon. Odpri stran v <b>Chrome</b> ali <b>Safari</b>!
           </div>
-          <div class="hint" id="micEnvHint">Na <b>https://</b> mikrofon deluje brez opozoril. Če gumb javi napako, preveri dovoljenje za mikrofon v ikoni ob naslovu.</div>
         </div>
       </div>
 
       <div class="card">
-        <h2>📁 Mape (Profili)</h2>
+        <h2>📁 Mape (obkljukaj za prikaz &amp; Random Mix)</h2>
         <div id="folderManagerList"></div>
         <div class="row" style="margin-top:8px;">
           <input type="text" id="newFolderName" placeholder="Ime nove mape (npr. Peter)">
@@ -554,38 +447,108 @@
             <input type="file" accept="audio/*" multiple onchange="loadAudioFiles(this.files); this.value='';">
           </label>
         </h2>
+        <div class="seg" style="margin-bottom:8px;">
+          <button id="viewCheckedBtn" class="active" onclick="setSoundViewMode('checked')">Vse označene mape</button>
+          <button id="viewSingleBtn" onclick="setSoundViewMode('single')">Samo izbrana mapa</button>
+        </div>
         <div id="soundList"></div>
-        <div class="hint">Brisanje je dovoljeno <b>samo</b> v mapi, ki je obkljukana (aktivna). Tako preprečiš pomotoma izbris.</div>
+        <div class="hint">Brisanje posnetkov je dovoljeno <b>samo</b> v mapi, ki je obkljukana (🔓).</div>
       </div>
     </section>
 
-    <!-- ================= TAB 3: DELJENJE & NASTAVITVE ================= -->
-    <section id="tab-share" class="tab-panel">
+    <!-- ================= TAB 3: TARČA (UMERJANJE) ================= -->
+    <section id="tab-map" class="tab-panel">
       <div class="card">
-        <h2>⚙️ Povezava s tarčo</h2>
-        <div class="stack">
+        <h2>
+          <span>🧙 Čarovnik za umerjanje</span>
+          <span class="badge open" id="mapCountBadge">0 polj</span>
+        </h2>
+        <div id="wizardIdle">
+          <div class="hint" style="margin:0 0 8px;">Enkrat nastaviš, katera koda je katera številka (npr. <code>8-12 → 2</code>). Aplikacija si zapomni za vedno in jo deli med telefoni!</div>
           <div class="grid-2">
-            <div>
-              <div class="hint" style="margin:0 0 4px;">Način</div>
-              <select id="modeSelect" onchange="onSettingsChange()">
-                <option value="cloud">Oblak (Firebase / 4G/5G)</option>
-                <option value="local">Local (192.168.4.1)</option>
-              </select>
-            </div>
-            <div>
-              <div class="hint" style="margin:0 0 4px;">ID tarče</div>
-              <input type="text" id="deviceIdInput" value="TARA_01" onchange="onSettingsChange()">
-            </div>
+            <button class="btn-blue" onclick="startWizard('single')">▶ Enojni (1–20)</button>
+            <button class="btn-purple" onclick="startWizard('full')">▶ Vsi (S/D/T + Bull)</button>
           </div>
-          <div class="grid-2">
-            <button class="btn-secondary" onclick="reconnectNow()">🔄 Ponovno poveži</button>
-            <button class="btn-secondary" onclick="simulateHit()">🎯 Test zadetka</button>
+        </div>
+        <div id="wizardActive" class="wizard-box" style="display:none;">
+          <div style="font-size:12px;color:var(--muted);font-weight:700;" id="wizardProgress">1 / 20</div>
+          <div class="wizard-target" id="wizardTarget">1</div>
+          <div class="hint" style="margin:0 0 10px;">Pritisni to polje na tarči!</div>
+          <div class="grid-3 seg" style="margin:0;">
+            <button class="btn-secondary" onclick="wizardPrev()">⬅️ Nazaj</button>
+            <button class="btn-secondary" onclick="wizardSkip()">Preskoči ⏭️</button>
+            <button class="btn-red" style="color:#fff;" onclick="stopWizard()">Končaj</button>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <h2>📦 Offline ZIP &amp; Google Drive</h2>
+        <h2>🎯 Ročno nastavi polje</h2>
+        <div class="stack">
+          <div class="row">
+            <input type="text" id="mapPinInput" placeholder="Pin koda (npr. 8-12)" oninput="updateMapPreview()">
+            <button class="btn-sm btn-secondary" onclick="useLastPinForMap()">Zadnji</button>
+          </div>
+          <div class="seg seg-4" style="margin:0;">
+            <button id="mul1" class="active" onclick="setMapMult(1)">1× (S)</button>
+            <button id="mul2" onclick="setMapMult(2)">2× (D)</button>
+            <button id="mul3" onclick="setMapMult(3)">3× (T)</button>
+            <button id="mulBull" onclick="setMapBull(25)">25 / 50</button>
+          </div>
+          <div class="grid-5" id="mapNumGrid"></div>
+          <div class="grid-2" id="mapSpecialRow">
+            <button class="btn-sm btn-secondary" style="width:100%;" onclick="assignSpecial(25,'25')">Zunanji Bull (25)</button>
+            <button class="btn-sm btn-secondary" style="width:100%;" onclick="assignSpecial(50,'50')">Center Bull (50)</button>
+          </div>
+          <button class="btn-secondary" onclick="assignSpecial(0,'MIMO')">Nastavi kot Mimo (0 točk)</button>
+          <div class="hint" id="mapPreview" style="margin:0;text-align:center;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>📋 Nastavljena polja</span>
+          <button class="btn-sm btn-red" style="color:#fff;" onclick="clearBoardMap()">Počisti vse</button>
+        </h2>
+        <div id="mapList"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: DELJENJE & NASTAVITVE ================= -->
+    <section id="tab-share" class="tab-panel">
+      <div class="card">
+        <h2>☁️ Google Drive (prenos &amp; nalaganje)</h2>
+        <div class="stack">
+          <div class="grid-2">
+            <button class="btn-drive" id="driveDownBtn" onclick="downloadAllFromDrive()">⬇️ Prenesi vse iz Drive</button>
+            <button class="btn-blue" id="driveUpBtn" onclick="uploadCheckedToDrive()">⬆️ Naloži mape v Drive</button>
+          </div>
+          <a class="btn btn-secondary" href="https://drive.google.com/drive/folders/1v5bMqaDbjfns53SrwgJ3NHpR4NkYqFSU?usp=sharing" target="_blank" rel="noopener">📂 Odpri Google Drive mapo</a>
+          <div id="driveSyncStatus" class="status-box"></div>
+
+          <details id="driveSetupDetails">
+            <summary>🔑 Drive most (Google Apps Script URL)</summary>
+            <div class="stack" style="margin-top:8px;">
+              <div class="hint" style="margin:0;">
+                Da lahko brskalnik <b>resnično prenese VSE datoteke</b> iz mape in <b>nalaga ZIP direktno v Drive</b> brez CORS blokad, enkrat prilepi svoj Web App URL iz <code>05_Google_Drive_Script\Drive_Most.gs</code>. Shrani se v Firebase za vse telefone!
+              </div>
+              <div class="row">
+                <input type="url" id="driveScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+                <button class="btn-sm" onclick="saveDriveScriptUrl()">Shrani</button>
+              </div>
+              <div class="hint" style="margin:0;">
+                Ročni prenos trenutnih ZIP datotek iz mape:
+                <br><a href="https://drive.google.com/uc?export=download&id=1qKCP47JcPZmhg67AMxwglP-3u65LbgOe" target="_blank" rel="noopener" style="color:var(--cyan);">⬇️ Peter (1).zip</a>
+                &nbsp;|&nbsp;
+                <a href="https://drive.google.com/uc?export=download&id=1xaT0oY8j5gNiZFrTlNiZNW_M2FOAaQd1" target="_blank" rel="noopener" style="color:var(--cyan);">⬇️ Oči.zip</a>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📦 100% Offline ZIP (telefon)</h2>
         <div class="stack">
           <button class="btn-blue" onclick="exportCheckedFoldersZip()">⬇️ Izvozi označene mape kot ZIP</button>
           <div class="grid-2">
@@ -598,32 +561,41 @@
               <input type="file" accept="audio/*" multiple onchange="loadAudioFiles(this.files); this.value='';">
             </label>
           </div>
-          <div class="grid-2">
-            <button class="btn-drive" id="driveSyncBtn" onclick="downloadAllFromDrive()">⬇️ Prenesi vse iz Drive</button>
-            <a class="btn btn-secondary" href="https://drive.google.com/drive/folders/1v5bMqaDbjfns53SrwgJ3NHpR4NkYqFSU?usp=sharing" target="_blank" rel="noopener">☁️ Odpri Drive mapo</a>
-          </div>
-          <div id="driveSyncStatus" class="hint" style="display:none;color:var(--cyan);font-weight:700;"></div>
-          <div class="row">
-            <input type="url" id="addDriveLinkInput" placeholder="Dodaj nov link datoteke iz Drive mape...">
-            <button class="btn-sm btn-secondary" onclick="addSharedDriveFile()">+ Dodaj</button>
-          </div>
-          <div id="driveFilesInfo" class="hint" style="margin-top:2px;"></div>
-          <div class="hint">Deluje 100% brez interneta pri ZIP izvozu/uvozu! Pri več obkljukanih mapah nastane <code>Pikado_Mape.zip</code> s podmapami. Zraven se shranijo tudi imena polj (<code>labels.json</code>).</div>
+          <div class="hint">ZIP vsebuje tudi <code>board_map.json</code> (nastavljene številke tarče).</div>
         </div>
       </div>
 
       <div class="card">
-        <h2>📱 Povezava &amp; QR koda za prijatelje</h2>
+        <h2>⚙️ Povezava s tarčo</h2>
+        <div class="grid-2">
+          <div>
+            <div class="hint" style="margin:0 0 4px;">Način</div>
+            <select id="modeSelect" onchange="onSettingsChange()">
+              <option value="cloud">Oblak (Firebase / 4G/5G)</option>
+              <option value="local">Local (192.168.4.1)</option>
+            </select>
+          </div>
+          <div>
+            <div class="hint" style="margin:0 0 4px;">ID tarče</div>
+            <input type="text" id="deviceIdInput" value="TARA_01" onchange="onSettingsChange()">
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <button class="btn-secondary" onclick="reconnectNow()">🔄 Ponovno poveži</button>
+          <button class="btn-secondary" onclick="simulateHit()">🎯 Test zadetka</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📱 QR koda &amp; Povezava</h2>
         <div class="stack">
-          <input type="url" id="qrZipInput" placeholder="Neobvezno: URL do .zip ali Google Drive ID" oninput="updateShareLink()">
-          <div class="mono" id="shareUrlBox" style="background:#0f141e;padding:10px;border-radius:10px;border:1px solid var(--border);text-align:left;"></div>
+          <div class="mono" id="shareUrlBox" style="background:#0f141e;padding:9px;border-radius:10px;border:1px solid var(--border);text-align:left;"></div>
           <div class="grid-2">
-            <button class="btn-secondary" onclick="copyShareUrl()">📋 Kopiraj povezavo</button>
+            <button class="btn-secondary" onclick="copyShareUrl()">📋 Kopiraj</button>
             <button class="btn-secondary" onclick="toggleQrPreview()">🖼️ Prikaži QR</button>
           </div>
           <div id="qrWrap" style="display:none;text-align:center;">
             <div class="qr-preview"><img id="qrImg" alt="QR koda"></div>
-            <div class="hint">Sliko shrani (dolgi pritisk) ali natisni in nalepi ob tarčo.</div>
           </div>
         </div>
       </div>
@@ -632,113 +604,142 @@
         <details>
           <summary>🛠️ Diagnostika sistema</summary>
           <div class="diag-grid" id="diagGrid"></div>
-          <div class="grid-2" style="margin-top:10px;">
-            <button class="btn-sm btn-secondary" onclick="pingFirebase()">📡 Test Firebase ping</button>
-            <button class="btn-sm btn-secondary" onclick="testMicPermission()">🎤 Preveri mikrofon</button>
+          <div class="grid-2" style="margin-top:8px;">
+            <button class="btn-sm btn-secondary" onclick="pingFirebase()">📡 Test ping</button>
+            <button class="btn-sm btn-secondary" onclick="testMicPermission()">🎤 Test mikrofona</button>
           </div>
         </details>
       </div>
     </section>
   </div>
 
-  <!-- BOTTOM NAVIGATION -->
+  <!-- BOTTOM NAV -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <button class="nav-btn active" id="nav-play" onclick="switchTab('play')"><span class="ico">🎯</span><span>Igra</span></button>
       <button class="nav-btn" id="nav-sounds" onclick="switchTab('sounds')"><span class="ico">🎙️</span><span>Zvoki</span></button>
+      <button class="nav-btn" id="nav-map" onclick="switchTab('map')"><span class="ico">🗺️</span><span>Tarča</span></button>
       <button class="nav-btn" id="nav-share" onclick="switchTab('share')"><span class="ico">📦</span><span>Deljenje</span></button>
     </div>
   </nav>
 
   <script>
     // =====================================================
-    // NASTAVITVE — Firebase mora biti enak kot v esp_pikado.ino
+    // KONFIGURACIJA
     // =====================================================
     const FIREBASE_DB = "https://pikado-pro-default-rtdb.europe-west1.firebasedatabase.app";
     const DRIVE_FOLDER_ID = "1v5bMqaDbjfns53SrwgJ3NHpR4NkYqFSU";
     const DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/" + DRIVE_FOLDER_ID + "?usp=sharing";
-    // Vgrajeni paketi iz skupne Drive mape (dodatne lahko dodaš kar v aplikaciji!)
-    const DRIVE_DEFAULT_FILES = [
-      { id: "1qKCP47JcPZmhg67AMxwglP-3u65LbgOe", name: "Peter (1).zip" }
-    ];
     const DB_NAME = "PikadoProV2DB";
     const LEGACY_DB_NAME = "PikadoCloudDB";
     const STORE_NAME = "audio_entries";
-    const SETTINGS_KEY = "pikado_pro_settings_v2";
+    const SETTINGS_KEY = "pikado_pro_settings_v3";
+    const GAME_KEY = "pikado_pro_game_v1";
 
-    // Trajne nastavitve (localStorage)
     const defaultSettings = {
       deviceId: "TARA_01",
       mode: "cloud",
       activeFolders: ["Privzeta"],
       selectedFolder: "Privzeta",
+      soundViewMode: "checked",
+      playMode: "free",
       volume: 1,
       muted: false,
       overlap: false,
-      labels: { "1-18": "Double 1" }
+      driveScriptUrl: "",
+      boardMap: {}, // { "8-12": { num: 2, mult: 1, points: 2, label: "2" } }
+      labels: {}
     };
     let settings = loadSettings();
 
-    // Stanje
-    let soundDB = { "Privzeta": {} }; // soundDB[folder][key] = { url, blob, ext, buffer }
-    let activeFolders = new Set(settings.activeFolders.length ? settings.activeFolders : ["Privzeta"]);
-    let audioCtx = null;
-    let gainNode = null;
-    let activeSources = [];
-    let currentHtmlAudio = null;
-    let audioUnlocked = false;
+    // Stanje igre 301 / 501
+    let game = loadGameState();
 
-    let lastHitKey = null;
-    let recentHits = [];
-    let challengeActive = false;
-    let challengeTarget = null;
-    let challengeStreak = 0;
+    // Zvočna baza
+    let soundDB = { "Privzeta": {} };
+    let activeFolders = new Set(settings.activeFolders.length ? settings.activeFolders : ["Privzeta"]);
+    let audioCtx = null, gainNode = null, activeSources = [], currentHtmlAudio = null, audioUnlocked = false;
+    let lastPinKey = null;
+    let recentHits = []; // TOČNO 10 zadnjih zadetkov (vključno s ponovitvami!)
 
     // Snemanje
-    let mediaRecorder = null;
-    let recStream = null;
-    let audioChunks = [];
-    let isRecording = false;
-    let recTimer = null;
-    let recStartMs = 0;
-    let recordingForKey = null;
-    let recordingFolder = null;
+    let mediaRecorder = null, recStream = null, audioChunks = [];
+    let isRecording = false, recTimer = null, recStartMs = 0, recordingForKey = null, recordingFolder = null;
+
+    // Umerjanje tarče
+    let mapMult = 1;
+    let wizardQueue = [];
+    let wizardIdx = 0;
+    let wizardActive = false;
 
     // Povezava
-    let firebaseEs = null;
-    let firebasePollTimer = null;
-    let firebaseReconnectTimer = null;
-    let localWs = null;
-    let localWsTimer = null;
-    let lastSeenTs = null;
-    let lastSeenN = null;
-    let isInitialCloudSync = true;
-    let cloudData = {};
-    let transportState = "idle";
-    let lastPingMs = null;
+    let firebaseEs = null, firebasePollTimer = null, firebaseReconnectTimer = null;
+    let localWs = null, localWsTimer = null;
+    let lastSeenTs = null, lastSeenN = null, isInitialCloudSync = true, cloudData = {};
+    let transportState = "idle", lastPingMs = null;
 
     // =====================================================
-    // POMOŽNE FUNKCIJE
+    // NASTAVITVE & POMOŽNE
     // =====================================================
     function loadSettings() {
       try {
-        const raw = localStorage.getItem(SETTINGS_KEY);
-        if (!raw) return { ...defaultSettings, labels: { ...defaultSettings.labels } };
-        const parsed = JSON.parse(raw);
+        const raw = localStorage.getItem(SETTINGS_KEY) || localStorage.getItem("pikado_pro_settings_v2");
+        if (!raw) return { ...defaultSettings, boardMap: {}, labels: {} };
+        const p = JSON.parse(raw);
         return {
           ...defaultSettings,
-          ...parsed,
-          activeFolders: Array.isArray(parsed.activeFolders) ? parsed.activeFolders : ["Privzeta"],
-          labels: { ...defaultSettings.labels, ...(parsed.labels || {}) }
+          ...p,
+          activeFolders: Array.isArray(p.activeFolders) ? p.activeFolders : ["Privzeta"],
+          boardMap: p.boardMap && typeof p.boardMap === "object" ? p.boardMap : {},
+          labels: p.labels && typeof p.labels === "object" ? p.labels : {}
         };
       } catch (_) {
-        return { ...defaultSettings, labels: { ...defaultSettings.labels } };
+        return { ...defaultSettings, boardMap: {}, labels: {} };
       }
     }
-
     function saveSettings() {
       settings.activeFolders = Array.from(activeFolders);
       try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {}
+    }
+
+    function defaultGame(startScore = 301, playerCount = 2) {
+      const players = [];
+      for (let i = 0; i < playerCount; i++) {
+        players.push({
+          name: `Igralec ${i + 1}`,
+          score: startScore,
+          turnStartScore: startScore,
+          dartsInTurn: [],
+          totalDarts: 0,
+          totalPoints: 0
+        });
+      }
+      return {
+        startScore,
+        playerCount,
+        doubleOut: false,
+        currentPlayer: 0,
+        winnerIdx: -1,
+        players,
+        history: [] // polni undo / rollback sklad
+      };
+    }
+    function loadGameState() {
+      try {
+        const raw = localStorage.getItem(GAME_KEY);
+        if (raw) {
+          const g = JSON.parse(raw);
+          if (g && Array.isArray(g.players) && g.players.length) return g;
+        }
+      } catch (_) {}
+      return defaultGame(301, 2);
+    }
+    function saveGameState() {
+      try {
+        // Omeji velikost history sklada na 150 metov
+        if (game.history.length > 150) game.history = game.history.slice(-150);
+        localStorage.setItem(GAME_KEY, JSON.stringify(game));
+      } catch (_) {}
     }
 
     let toastTimer = null;
@@ -749,51 +750,48 @@
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
     }
-
     function setConn(kind, text) {
       document.getElementById("connDot").className = "dot " + (kind || "");
       document.getElementById("connText").textContent = text;
       transportState = text;
       renderDiag();
     }
+    function getExtFromName(name) { const m = /\.([a-zA-Z0-9]+)$/.exec(name || ""); return m ? m[1].toLowerCase() : "webm"; }
+    function guessExt(m) { m = (m || "").toLowerCase(); return m.includes("mp4") || m.includes("m4a") || m.includes("aac") ? "m4a" : m.includes("mp3") || m.includes("mpeg") ? "mp3" : m.includes("wav") ? "wav" : m.includes("ogg") ? "ogg" : "webm"; }
+    function guessMimeFromName(n) { n = (n || "").toLowerCase(); return n.endsWith(".mp3") ? "audio/mpeg" : n.endsWith(".wav") ? "audio/wav" : n.endsWith(".ogg") ? "audio/ogg" : n.endsWith(".m4a") || n.endsWith(".mp4") ? "audio/mp4" : "audio/webm"; }
+    function isLikelyInAppBrowser() { return /FBAN|FBAV|Instagram|Line\/|MicroMessenger|wv\)|; wv/i.test(navigator.userAgent || ""); }
 
-    function getExtFromName(name) {
-      const m = /\.([a-zA-Z0-9]+)$/.exec(name || "");
-      return m ? m[1].toLowerCase() : "webm";
+    // Pretvorba pin kode (npr. "8-12") v nastavljeno vrednost (npr. "2")
+    function getMapping(pinKey) {
+      return settings.boardMap?.[pinKey] || null;
     }
-    function guessExt(mime) {
-      const m = (mime || "").toLowerCase();
-      if (m.includes("mp4") || m.includes("m4a") || m.includes("aac")) return "m4a";
-      if (m.includes("mp3") || m.includes("mpeg")) return "mp3";
-      if (m.includes("wav")) return "wav";
-      if (m.includes("ogg")) return "ogg";
-      return "webm";
+    function displayTarget(pinKey) {
+      const m = getMapping(pinKey);
+      if (m && m.label) return m.label;
+      if (settings.labels?.[pinKey]) return settings.labels[pinKey];
+      return pinKey;
     }
-    function guessMimeFromName(name) {
-      const n = (name || "").toLowerCase();
-      if (n.endsWith(".mp3")) return "audio/mpeg";
-      if (n.endsWith(".wav")) return "audio/wav";
-      if (n.endsWith(".ogg")) return "audio/ogg";
-      if (n.endsWith(".m4a") || n.endsWith(".mp4")) return "audio/mp4";
-      return "audio/webm";
-    }
-
-    function isLikelyInAppBrowser() {
-      const ua = navigator.userAgent || "";
-      return /FBAN|FBAV|Instagram|Line\/|MicroMessenger|wv\)|; wv/i.test(ua);
+    function formatMapLabel(num, mult) {
+      if (num === 0) return "MIMO";
+      if (num === 25) return "25";
+      if (num === 50) return "50";
+      if (mult === 2) return "D" + num;
+      if (mult === 3) return "T" + num;
+      return String(num);
     }
 
     function switchTab(tab) {
-      for (const name of ["play", "sounds", "share"]) {
+      for (const name of ["play", "sounds", "map", "share"]) {
         document.getElementById("tab-" + name).classList.toggle("active", name === tab);
         document.getElementById("nav-" + name).classList.toggle("active", name === tab);
       }
       if (tab === "sounds") renderSoundsTab();
+      if (tab === "map") renderMapTab();
       if (tab === "share") { updateShareLink(); renderDiag(); }
     }
 
     // =====================================================
-    // WEB AUDIO API (ULTRA-NIZKA LATENCA < 5 ms!)
+    // WEB AUDIO API + ZVOČNI EFEKTI IGRE
     // =====================================================
     function ensureAudioCtx() {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -804,48 +802,57 @@
         gainNode.gain.value = settings.muted ? 0 : settings.volume;
         gainNode.connect(audioCtx.destination);
       }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       return audioCtx;
     }
 
     function unlockAudio() {
       const ctx = ensureAudioCtx();
       if (ctx) {
-        // Kratek tihi zvok za zanesljiv odklep na iOS/Android
         try {
-          const buf = ctx.createBuffer(1, 1, 22050);
-          const src = ctx.createBufferSource();
-          src.buffer = buf;
-          src.connect(ctx.destination);
-          src.start(0);
+          const b = ctx.createBuffer(1, 1, 22050);
+          const s = ctx.createBufferSource();
+          s.buffer = b; s.connect(ctx.destination); s.start(0);
         } catch (_) {}
       }
       audioUnlocked = true;
       document.body.classList.add("sound-unlocked");
-      toast("🔊 Zvok aktiven (nizka latenca)");
-      // Pred-dekodiraj vse shranjene zvoke v RAM za takojšnje predvajanje
       decodeAllBuffers();
     }
+
+    function playTone(freq, dur = 0.14, type = "sine", delay = 0) {
+      if (settings.muted || !audioUnlocked) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        const t = ctx.currentTime + delay;
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.18 * settings.volume, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(t); osc.stop(t + dur + 0.02);
+      } catch (_) {}
+    }
+    function playBustSfx() { playTone(180, 0.25, "sawtooth", 0); playTone(130, 0.35, "sawtooth", 0.18); }
+    function playTurnSfx() { playTone(520, 0.09, "triangle", 0); playTone(660, 0.11, "triangle", 0.09); }
+    function playWinSfx() { playTone(523, 0.14, "triangle", 0); playTone(659, 0.14, "triangle", 0.14); playTone(784, 0.14, "triangle", 0.28); playTone(1047, 0.38, "triangle", 0.42); }
 
     function trimLeadingSilence(buf, threshold = 0.015) {
       if (!buf || !audioCtx || buf.length < 1000) return buf;
       const ch0 = buf.getChannelData(0);
       let start = 0;
-      const maxScan = Math.min(buf.length, Math.floor(buf.sampleRate * 0.8)); // največ 0.8 s
+      const maxScan = Math.min(buf.length, Math.floor(buf.sampleRate * 0.8));
       for (let i = 0; i < maxScan; i++) {
         if (Math.abs(ch0[i]) > threshold) { start = i; break; }
       }
-      // Ohrani 10 ms pred prvim zvokom, da ne odreže začetka besede
-      const pad = Math.floor(buf.sampleRate * 0.01);
-      start = Math.max(0, start - pad);
+      start = Math.max(0, start - Math.floor(buf.sampleRate * 0.01));
       if (start < Math.floor(buf.sampleRate * 0.02)) return buf;
-      const newLen = buf.length - start;
-      const out = audioCtx.createBuffer(buf.numberOfChannels, newLen, buf.sampleRate);
-      for (let c = 0; c < buf.numberOfChannels; c++) {
-        out.copyToChannel(buf.getChannelData(c).subarray(start), c, 0);
-      }
+      const out = audioCtx.createBuffer(buf.numberOfChannels, buf.length - start, buf.sampleRate);
+      for (let c = 0; c < buf.numberOfChannels; c++) out.copyToChannel(buf.getChannelData(c).subarray(start), c, 0);
       return out;
     }
 
@@ -853,298 +860,622 @@
       if (!audioCtx || !entry || entry.buffer || entry.decodeFailed) return;
       try {
         const ab = await entry.blob.arrayBuffer();
-        const decoded = await audioCtx.decodeAudioData(ab.slice(0));
-        entry.buffer = trimLeadingSilence(decoded);
-      } catch (_) {
-        entry.decodeFailed = true;
-      }
+        entry.buffer = trimLeadingSilence(await audioCtx.decodeAudioData(ab.slice(0)));
+      } catch (_) { entry.decodeFailed = true; }
     }
-
     function decodeAllBuffers() {
       if (!audioCtx) return;
-      for (const f of Object.keys(soundDB)) {
-        for (const k of Object.keys(soundDB[f])) {
-          decodeIntoEntry(soundDB[f][k]);
-        }
-      }
+      for (const f of Object.keys(soundDB)) for (const k of Object.keys(soundDB[f])) decodeIntoEntry(soundDB[f][k]);
     }
-
     function stopAllAudio() {
-      for (const s of activeSources) {
-        try { s.stop(0); } catch (_) {}
-      }
+      for (const s of activeSources) { try { s.stop(0); } catch (_) {} }
       activeSources = [];
-      if (currentHtmlAudio) {
-        try { currentHtmlAudio.pause(); currentHtmlAudio.currentTime = 0; } catch (_) {}
-        currentHtmlAudio = null;
-      }
+      if (currentHtmlAudio) { try { currentHtmlAudio.pause(); currentHtmlAudio.currentTime = 0; } catch (_) {} currentHtmlAudio = null; }
     }
-
     function playEntry(entry) {
-      if (!entry) return;
+      if (!entry || settings.muted) return;
       const ctx = ensureAudioCtx();
       if (!settings.overlap) stopAllAudio();
-
       if (ctx && entry.buffer) {
         try {
           const src = ctx.createBufferSource();
           src.buffer = entry.buffer;
           src.connect(gainNode);
-          src.onended = () => {
-            activeSources = activeSources.filter(x => x !== src);
-          };
+          src.onended = () => { activeSources = activeSources.filter(x => x !== src); };
           activeSources.push(src);
           src.start(0);
           return;
         } catch (_) {}
       }
-      // Fallback na HTML5 Audio (in sproži dekodiranje za naslednjič)
       decodeIntoEntry(entry);
       const a = new Audio(entry.url);
       a.volume = settings.muted ? 0 : settings.volume;
       currentHtmlAudio = a;
-      a.play().catch((err) => {
-        if (!audioUnlocked) toast("Tapni 🔊 VKLOP ZVOKA");
-        else console.warn("Play error:", err);
-      });
+      a.play().catch(() => {});
     }
 
+    function updateMuteUI() {
+      document.getElementById("muteBtn").textContent = settings.muted ? "🔇" : "🔊";
+      const gm = document.getElementById("gameMuteBtn");
+      if (gm) gm.textContent = settings.muted ? "🔇 Zvok ugasnjen" : "🔊 Zvok vklopljen";
+    }
     function setVolume(v) {
       settings.volume = parseFloat(v);
       settings.muted = settings.volume === 0;
       if (gainNode) gainNode.gain.value = settings.muted ? 0 : settings.volume;
       document.getElementById("volText").textContent = Math.round(settings.volume * 100) + "%";
-      document.getElementById("muteBtn").textContent = settings.muted ? "🔇" : "🔊";
-      saveSettings();
+      updateMuteUI(); saveSettings();
     }
-
     function toggleMute() {
       settings.muted = !settings.muted;
       if (gainNode) gainNode.gain.value = settings.muted ? 0 : settings.volume;
-      document.getElementById("muteBtn").textContent = settings.muted ? "🔇" : "🔊";
-      saveSettings();
+      updateMuteUI(); saveSettings();
     }
-
     function toggleOverlap() {
       settings.overlap = !settings.overlap;
       document.getElementById("overlapBtn").textContent = settings.overlap ? "🎶" : "✂️";
-      document.getElementById("overlapHint").innerHTML = settings.overlap
-        ? "Način: <b>Prekrivanje zvokov</b> (več zvokov hkrati)."
-        : "Način: <b>Prekini prejšnji zvok</b> (tapni ✂️ za prekrivanje).";
+      toast(settings.overlap ? "🎶 Prekrivanje zvokov" : "✂️ Prekini prejšnji zvok");
       saveSettings();
     }
-
-    // Prvi dotik kjerkoli tiho odklene avdio za čim manjši zamik
-    document.addEventListener("pointerdown", function firstTap() {
-      if (!audioUnlocked) unlockAudio();
-    }, { once: true, passive: true });
+    document.addEventListener("pointerdown", () => { if (!audioUnlocked) unlockAudio(); }, { once: true, passive: true });
 
     // =====================================================
-    // INDEXEDDB + samodejna migracija iz stare baze
+    // INDEXEDDB
     // =====================================================
     function openDB(name = DB_NAME) {
-      return new Promise((resolve, reject) => {
-        if (!window.indexedDB) return reject(new Error("No IndexedDB"));
-        const req = indexedDB.open(name, 1);
-        req.onupgradeneeded = (e) => {
+      return new Promise((res, rej) => {
+        if (!window.indexedDB) return rej(new Error("No IndexedDB"));
+        const r = indexedDB.open(name, 1);
+        r.onupgradeneeded = (e) => {
           const db = e.target.result;
           if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
       });
     }
-
     async function saveEntry(folder, key, blob, ext) {
       const db = await openDB();
-      return new Promise((resolve, reject) => {
+      return new Promise((res, rej) => {
         const tx = db.transaction(STORE_NAME, "readwrite");
         tx.objectStore(STORE_NAME).put({ folder, key, blob, ext: ext || guessExt(blob.type) }, folder + "::" + key);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
+        tx.oncomplete = res; tx.onerror = () => rej(tx.error);
       });
     }
-
     async function deleteEntry(folder, key) {
       const db = await openDB();
-      return new Promise((resolve, reject) => {
+      return new Promise((res, rej) => {
         const tx = db.transaction(STORE_NAME, "readwrite");
         tx.objectStore(STORE_NAME).delete(folder + "::" + key);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
+        tx.oncomplete = res; tx.onerror = () => rej(tx.error);
       });
     }
-
     async function loadAllFromStore(name) {
       const db = await openDB(name);
-      return new Promise((resolve) => {
-        if (!db.objectStoreNames.contains(STORE_NAME)) return resolve([]);
+      return new Promise((res) => {
+        if (!db.objectStoreNames.contains(STORE_NAME)) return res([]);
         const tx = db.transaction(STORE_NAME, "readonly");
-        const req = tx.objectStore(STORE_NAME).getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => resolve([]);
+        const r = tx.objectStore(STORE_NAME).getAll();
+        r.onsuccess = () => res(r.result || []);
+        r.onerror = () => res([]);
       });
     }
-
     async function loadDB() {
       try {
         let items = await loadAllFromStore(DB_NAME);
-        // Če je nova baza prazna, poskusi uvoziti iz stare PikadoCloudDB
         if (!items.length) {
           try {
             const legacy = await loadAllFromStore(LEGACY_DB_NAME);
-            if (legacy.length) {
-              for (const it of legacy) {
-                await saveEntry(it.folder, it.key, it.blob, it.ext || guessExt(it.blob?.type));
-              }
-              items = legacy;
-              toast(`Prenesenih ${legacy.length} starih zvokov ✅`);
-            }
+            for (const it of legacy) await saveEntry(it.folder, it.key, it.blob, it.ext || guessExt(it.blob?.type));
+            items = legacy;
           } catch (_) {}
         }
         for (const it of items) {
           if (!soundDB[it.folder]) soundDB[it.folder] = {};
-          soundDB[it.folder][it.key] = {
-            url: URL.createObjectURL(it.blob),
-            blob: it.blob,
-            ext: it.ext || guessExt(it.blob?.type),
-            buffer: null,
-            decodeFailed: false
-          };
+          soundDB[it.folder][it.key] = { url: URL.createObjectURL(it.blob), blob: it.blob, ext: it.ext || guessExt(it.blob?.type), buffer: null, decodeFailed: false };
         }
-        // Ohrani samo aktivne mape, ki obstajajo
         const kept = new Set();
         for (const f of activeFolders) if (soundDB[f]) kept.add(f);
         if (!kept.size) kept.add("Privzeta");
         activeFolders = kept;
-      } catch (e) {
-        console.warn("IndexedDB error:", e);
-      }
+      } catch (e) { console.warn("DB err", e); }
       renderPlayFolderChips();
       renderSoundsTab();
     }
 
     // =====================================================
-    // ZADETEK / IGRALNA LOGIKA
+    // ZADETKI (10 slotov z duplikati!) + IGRA 301/501
     // =====================================================
-    function formatTargetName(key) {
-      return settings.labels?.[key] || "";
+    function setPlayMode(mode) {
+      settings.playMode = mode;
+      saveSettings();
+      document.getElementById("playModeFreeBtn").classList.toggle("active", mode === "free");
+      document.getElementById("playMode301Btn").classList.toggle("active", mode === "x01");
+      document.getElementById("x01Panel").style.display = mode === "x01" ? "block" : "none";
+      if (mode === "x01") renderGame();
     }
 
-    function playHit(key, opts = {}) {
-      key = String(key || "").trim();
-      if (!key) return;
-      lastHitKey = key;
+    function playSoundForPin(pinKey) {
+      const disp = displayTarget(pinKey);
+      const pool = [];
+      for (const f of activeFolders) {
+        if (soundDB[f]?.[pinKey]) pool.push({ f, entry: soundDB[f][pinKey] });
+        else if (disp !== pinKey && soundDB[f]?.[disp]) pool.push({ f, entry: soundDB[f][disp] });
+      }
+      if (!pool.length) return null;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      if (audioUnlocked && !settings.muted) playEntry(chosen.entry);
+      return chosen.f;
+    }
 
-      // Posodobi seznam zadnjih zadetkov
+    function onHit(pinKey, opts = {}) {
+      pinKey = String(pinKey || "").trim();
+      if (!pinKey) return;
+      lastPinKey = pinKey;
+
+      // Če je aktiven čarovnik za umerjanje, preslikaj polje in pojdi na naslednje!
+      if (wizardActive && !opts.isTest) {
+        assignWizardPin(pinKey);
+        return;
+      }
+
+      // 1) Zadnjih 10 zadetkov — VKLJUČNO z večkratno isto številko!
       if (!opts.skipHistory) {
-        recentHits = [key, ...recentHits.filter(x => x !== key)].slice(0, 6);
-        renderRecentHits();
+        recentHits.unshift(pinKey);
+        if (recentHits.length > 10) recentHits.length = 10;
+        renderRecentGrid();
       }
 
-      // Posodobi studio input (če uporabnik trenutno ne snema)
-      if (!isRecording) {
-        const inp = document.getElementById("targetKeyInput");
-        if (inp) inp.value = key;
-        const lbl = document.getElementById("targetLabelInput");
-        if (lbl) lbl.value = formatTargetName(key);
-        const rb = document.getElementById("recBtn");
-        if (rb) rb.textContent = `🎙️ POSNEMI ZVOK ZA: ${key}`;
-      }
-
-      // Animirani prikaz zadetka
-      const friendly = formatTargetName(key);
-      document.getElementById("stageLabel").textContent = friendly ? friendly.toUpperCase() : "ZADETEK";
-      document.getElementById("stageHit").textContent = key;
+      // 2) Prikaz na glavnem ekranu (VEDNO nastavljena vrednost namesto pin kode!)
+      const mapped = getMapping(pinKey);
+      const shown = displayTarget(pinKey);
+      document.getElementById("stageLabel").textContent = mapped ? (mapped.mult === 2 ? "DOUBLE" : mapped.mult === 3 ? "TRIPLE" : mapped.num >= 25 ? "BULL" : "ZADETEK") : "NENASTAVLJENO POLJE";
+      document.getElementById("stageHit").textContent = shown;
       const stage = document.getElementById("hitStage");
-      stage.classList.remove("flash");
+      stage.classList.remove("flash", "bust");
       void stage.offsetWidth;
       stage.classList.add("flash");
 
-      // Mini izziv
-      if (challengeActive && challengeTarget === key && !opts.isTest) {
-        challengeStreak++;
-        document.getElementById("streakBadge").textContent = `🔥 ${challengeStreak}`;
-        toast(`🎉 BRAVO! Zadel si ${friendly || key}!`);
-        pickNextChallenge();
+      // Prikaži hiter gumb za preslikavo, če polje še ni nastavljeno
+      const uq = document.getElementById("unmappedQuickBar");
+      if (!mapped) {
+        uq.style.display = "block";
+        document.getElementById("unmappedPinTxt").textContent = pinKey;
+      } else {
+        uq.style.display = "none";
       }
 
-      // Predvajaj zvok (Random Mix med aktivnimi mapami)
-      if (isRecording) return;
-      const pool = [];
-      for (const f of activeFolders) {
-        if (soundDB[f]?.[key]) pool.push({ f, entry: soundDB[f][key] });
+      // Posodobi input za umerjanje in snemanje
+      if (!isRecording) {
+        const ti = document.getElementById("targetKeyInput");
+        if (ti) ti.value = pinKey;
+        const rb = document.getElementById("recBtn");
+        if (rb) rb.textContent = `🎙️ POSNEMI ZVOK ZA: ${shown}`;
       }
-      if (pool.length) {
-        const chosen = pool[Math.floor(Math.random() * pool.length)];
-        document.getElementById("stageSub").textContent = `🔊 ${chosen.f}` + (opts.latencyMs ? ` • ${opts.latencyMs} ms` : "");
-        if (audioUnlocked) playEntry(chosen.entry);
-      } else {
-        document.getElementById("stageSub").textContent = "Brez zvoka — tapni 'Zvoki' za snemanje";
+      const mpi = document.getElementById("mapPinInput");
+      if (mpi) { mpi.value = pinKey; updateMapPreview(); }
+
+      // 3) Predvajaj zvok
+      let playedFolder = null;
+      if (!isRecording) {
+        playedFolder = playSoundForPin(pinKey);
       }
+
+      // 4) Če smo v načinu 301 / 501, prištej / odštej točke!
+      if (settings.playMode === "x01" && !opts.skipGame) {
+        if (mapped) {
+          applyGameDart(mapped.points, mapped.label, mapped.mult === 2 || mapped.num === 50);
+        } else {
+          document.getElementById("stageSub").textContent = `⚠️ Najprej nastavi vrednost za ${pinKey}`;
+          return;
+        }
+      }
+
+      document.getElementById("stageSub").textContent = playedFolder
+        ? `🔊 ${playedFolder}`
+        : (settings.playMode === "x01" ? `${mapped ? mapped.points + " točk" : ""}` : "Brez zvoka — zavihek Zvoki");
       renderDiag();
     }
 
-    function simulateHit() {
-      const k = lastHitKey || "1-18";
-      playHit(k, { isTest: true });
-      toast(`Test zadetka: ${k}`);
+    function renderRecentGrid() {
+      const g = document.getElementById("recentGrid");
+      g.innerHTML = "";
+      for (let i = 0; i < 10; i++) {
+        const k = recentHits[i];
+        const cell = document.createElement("button");
+        if (k) {
+          cell.className = "hit-slot" + (i === 0 ? " newest" : "");
+          const sm = document.createElement("small");
+          sm.textContent = `#${i + 1}`;
+          const tx = document.createElement("span");
+          tx.textContent = displayTarget(k);
+          cell.appendChild(sm);
+          cell.appendChild(tx);
+          cell.onclick = () => {
+            ensureAudioCtx();
+            const f = playSoundForPin(k);
+            toast(f ? `🔊 ${displayTarget(k)} [${f}]` : `Brez zvoka za ${displayTarget(k)}`);
+          };
+        } else {
+          cell.className = "hit-slot empty";
+          cell.disabled = true;
+          cell.textContent = "·";
+        }
+        g.appendChild(cell);
+      }
     }
 
-    function renderRecentHits() {
-      const wrap = document.getElementById("recentHits");
-      wrap.innerHTML = "";
-      if (!recentHits.length) {
-        const s = document.createElement("span");
-        s.className = "hint";
-        s.style.margin = "0";
-        s.textContent = "Še ni zadetkov v tej seji.";
-        wrap.appendChild(s);
+    function simulateHit() {
+      const k = lastPinKey || Object.keys(settings.boardMap)[0] || "8-12";
+      onHit(k, { isTest: true });
+    }
+
+    // ---- LOGIKA 301 / 501 ----
+    function snapshotGame() {
+      return JSON.stringify({
+        currentPlayer: game.currentPlayer,
+        winnerIdx: game.winnerIdx,
+        players: game.players.map(p => ({ ...p, dartsInTurn: [...p.dartsInTurn] }))
+      });
+    }
+
+    function applyGameDart(points, label, isDouble) {
+      if (game.winnerIdx !== -1) {
+        toast("Igra je končana! Klikni Reset za novo.");
         return;
       }
-      for (const k of recentHits) {
-        const b = document.createElement("button");
-        b.className = "chip hit";
-        const lbl = formatTargetName(k);
-        b.textContent = lbl ? `${k} • ${lbl}` : k;
-        b.onclick = () => playHit(k, { skipHistory: true, isTest: true });
-        wrap.appendChild(b);
+      game.history.push(snapshotGame());
+      const p = game.players[game.currentPlayer];
+
+      if (p.dartsInTurn.length === 0) {
+        p.turnStartScore = p.score;
       }
-    }
 
-    function getAllKnownKeys() {
-      const s = new Set(Object.keys(settings.labels || {}));
-      for (const f of Object.keys(soundDB)) {
-        for (const k of Object.keys(soundDB[f])) s.add(k);
-      }
-      s.add("1-18");
-      return Array.from(s).sort();
-    }
+      const newScore = p.score - points;
+      const isBust =
+        newScore < 0 ||
+        (game.doubleOut && newScore === 1) ||
+        (game.doubleOut && newScore === 0 && !isDouble);
 
-    function pickNextChallenge() {
-      const keys = getAllKnownKeys();
-      if (!keys.length) return;
-      const pool = keys.length > 1 ? keys.filter(k => k !== challengeTarget) : keys;
-      challengeTarget = pool[Math.floor(Math.random() * pool.length)];
-      const lbl = formatTargetName(challengeTarget);
-      document.getElementById("challengeText").textContent = lbl ? `${challengeTarget} (${lbl})` : challengeTarget;
-    }
-
-    function toggleChallenge() {
-      challengeActive = !challengeActive;
-      document.getElementById("challengeBtn").textContent = challengeActive ? "Izklopi" : "Vklopi";
-      if (challengeActive) {
-        challengeStreak = 0;
-        document.getElementById("streakBadge").textContent = "🔥 0";
-        pickNextChallenge();
+      p.totalDarts++;
+      if (isBust) {
+        // Bust: povrni točke na začetek kroga in pojdi na naslednjega igralca!
+        p.score = p.turnStartScore;
+        p.dartsInTurn = [];
+        const stage = document.getElementById("hitStage");
+        stage.classList.remove("flash");
+        stage.classList.add("bust");
+        document.getElementById("stageLabel").textContent = "PREVEČ! (BUST)";
+        playBustSfx();
+        toast(`💥 PREVEČ za ${p.name}! Ostaja ${p.score}`);
+        if (game.playerCount > 1) {
+          game.currentPlayer = (game.currentPlayer + 1) % game.playerCount;
+        }
       } else {
-        challengeTarget = null;
-        document.getElementById("challengeText").textContent = "Izključen";
+        p.score = newScore;
+        p.totalPoints += points;
+        p.dartsInTurn.push(label);
+
+        if (p.score === 0) {
+          game.winnerIdx = game.currentPlayer;
+          playWinSfx();
+          toast(`🏆 ZMAGA: ${p.name}!`);
+        } else if (p.dartsInTurn.length >= 3) {
+          // Po 3 puščicah samodejno preklopi na naslednjega igralca
+          p.dartsInTurn = [];
+          p.turnStartScore = p.score;
+          if (game.playerCount > 1) {
+            game.currentPlayer = (game.currentPlayer + 1) % game.playerCount;
+            playTurnSfx();
+            toast(`➡️ Na vrsti: ${game.players[game.currentPlayer].name}`);
+          }
+        }
       }
+      saveGameState();
+      renderGame();
+    }
+
+    function gameMiss() { applyGameDart(0, "0", false); }
+
+    function gameUndo() {
+      if (!game.history.length) return;
+      const prev = JSON.parse(game.history.pop());
+      game.currentPlayer = prev.currentPlayer;
+      game.winnerIdx = prev.winnerIdx;
+      game.players = prev.players;
+      saveGameState();
+      renderGame();
+      toast("↩️ Zadnji met razveljavljen");
+    }
+
+    function gameNextPlayer() {
+      if (game.winnerIdx !== -1 || game.playerCount <= 1) return;
+      game.history.push(snapshotGame());
+      const p = game.players[game.currentPlayer];
+      p.dartsInTurn = [];
+      p.turnStartScore = p.score;
+      game.currentPlayer = (game.currentPlayer + 1) % game.playerCount;
+      playTurnSfx();
+      saveGameState();
+      renderGame();
+      toast(`➡️ Na vrsti: ${game.players[game.currentPlayer].name}`);
+    }
+
+    function gameReset(force = false) {
+      if (!force && !confirm("Začnem novo igro in ponastavim vse točke?")) return;
+      const oldNames = game.players.map(p => p.name);
+      const dbl = game.doubleOut;
+      game = defaultGame(game.startScore, game.playerCount);
+      game.doubleOut = dbl;
+      for (let i = 0; i < game.players.length; i++) if (oldNames[i]) game.players[i].name = oldNames[i];
+      saveGameState();
+      renderGame();
+      toast("🔄 Nova igra pripravljena!");
+    }
+
+    function setPlayerCount(cnt) {
+      const oldNames = game.players.map(p => p.name);
+      const dbl = game.doubleOut;
+      game = defaultGame(game.startScore, cnt);
+      game.doubleOut = dbl;
+      for (let i = 0; i < cnt; i++) if (oldNames[i]) game.players[i].name = oldNames[i];
+      saveGameState();
+      renderGame();
+    }
+
+    function setStartScore(sc) {
+      const oldNames = game.players.map(p => p.name);
+      const dbl = game.doubleOut;
+      const cnt = game.playerCount;
+      game = defaultGame(sc, cnt);
+      game.doubleOut = dbl;
+      for (let i = 0; i < cnt; i++) if (oldNames[i]) game.players[i].name = oldNames[i];
+      saveGameState();
+      renderGame();
+    }
+
+    function toggleDoubleOut() {
+      game.doubleOut = !game.doubleOut;
+      saveGameState();
+      renderGame();
+    }
+
+    function renderGame() {
+      for (let c = 1; c <= 4; c++) document.getElementById("pc" + c).classList.toggle("active", game.playerCount === c);
+      for (const s of [101, 301, 501, 701]) document.getElementById("st" + s).classList.toggle("active", game.startScore === s);
+      document.getElementById("doubleOutBtn").textContent = "Zaključek: " + (game.doubleOut ? "Double-Out" : "Single-Out");
+      document.getElementById("undoBtn").disabled = game.history.length === 0;
+      updateMuteUI();
+
+      const wb = document.getElementById("winBanner");
+      if (game.winnerIdx !== -1) {
+        wb.style.display = "block";
+        wb.textContent = `🏆 ZMAGA: ${game.players[game.winnerIdx].name}! (${game.players[game.winnerIdx].totalDarts} puščic)`;
+      } else {
+        wb.style.display = "none";
+      }
+
+      const grid = document.getElementById("playersGrid");
+      grid.className = "players-grid" + (game.playerCount === 1 ? " single" : "");
+      grid.innerHTML = "";
+      game.players.forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = "player-card" + (idx === game.winnerIdx ? " winner" : (idx === game.currentPlayer && game.winnerIdx === -1 ? " active" : ""));
+
+        const nameInp = document.createElement("input");
+        nameInp.className = "p-name";
+        nameInp.value = p.name;
+        nameInp.onchange = () => {
+          p.name = nameInp.value.trim() || `Igralec ${idx + 1}`;
+          saveGameState();
+        };
+        card.appendChild(nameInp);
+
+        const sc = document.createElement("div");
+        sc.className = "p-score";
+        sc.textContent = p.score;
+        card.appendChild(sc);
+
+        const darts = document.createElement("div");
+        darts.className = "p-darts";
+        for (let d = 0; d < 3; d++) {
+          const el = document.createElement("span");
+          el.className = "p-dart" + (p.dartsInTurn[d] !== undefined ? " filled" : "");
+          el.textContent = p.dartsInTurn[d] !== undefined ? p.dartsInTurn[d] : "•";
+          darts.appendChild(el);
+        }
+        card.appendChild(darts);
+
+        const avg = p.totalDarts > 0 ? ((p.totalPoints / p.totalDarts) * 3).toFixed(1) : "0.0";
+        const st = document.createElement("div");
+        st.className = "p-stats";
+        st.textContent = `${p.totalDarts} puščic • Ø ${avg}`;
+        card.appendChild(st);
+
+        grid.appendChild(card);
+      });
     }
 
     // =====================================================
-    // MAPE IN SNEMANJE (TAB 2)
+    // MAPIRANJE TARČE (TAB 3) + FIREBASE SYNC
+    // =====================================================
+    function openMapForLastPin() {
+      switchTab("map");
+      if (lastPinKey) {
+        document.getElementById("mapPinInput").value = lastPinKey;
+        updateMapPreview();
+      }
+    }
+    function useLastPinForMap() {
+      if (!lastPinKey) return toast("Najprej zadeni polje!");
+      document.getElementById("mapPinInput").value = lastPinKey;
+      updateMapPreview();
+    }
+    function setMapMult(m) {
+      mapMult = m;
+      document.getElementById("mul1").classList.toggle("active", m === 1);
+      document.getElementById("mul2").classList.toggle("active", m === 2);
+      document.getElementById("mul3").classList.toggle("active", m === 3);
+      document.getElementById("mulBull").classList.toggle("active", m === 25);
+      updateMapPreview();
+    }
+    function setMapBull() { setMapMult(25); }
+    function updateMapPreview() {
+      const pin = document.getElementById("mapPinInput").value.trim();
+      const el = document.getElementById("mapPreview");
+      if (!pin) { el.textContent = "Zadeni polje ali vpiši pin kodo, nato tapni številko."; return; }
+      const cur = getMapping(pin);
+      el.textContent = cur ? `Trenutno: ${pin} → ${cur.label} (${cur.points} točk)` : `Izbran pin: ${pin} (še ni nastavljen)`;
+    }
+    function saveBoardMapToCloud() {
+      const base = FIREBASE_DB.replace(/\/+$/, "");
+      fetch(`${base}/pikado/board_map.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settings.boardMap)
+      }).catch(() => {});
+    }
+    async function loadBoardMapFromCloud() {
+      const base = FIREBASE_DB.replace(/\/+$/, "");
+      try {
+        const r = await fetch(`${base}/pikado/board_map.json`, { cache: "no-store" });
+        if (!r.ok) return;
+        const data = await r.json();
+        if (data && typeof data === "object" && Object.keys(data).length) {
+          settings.boardMap = { ...data, ...settings.boardMap };
+          saveSettings();
+          renderMapTab();
+          renderRecentGrid();
+        }
+      } catch (_) {}
+    }
+
+    function assignMapping(pin, num, mult) {
+      pin = String(pin || "").trim();
+      if (!pin) return toast("Najprej zadeni polje ali vpiši pin kodo!");
+      const points = num === 0 ? 0 : (num >= 25 ? num : num * mult);
+      const label = formatMapLabel(num, mult);
+      settings.boardMap[pin] = { num, mult: num >= 25 || num === 0 ? 1 : mult, points, label };
+      saveSettings();
+      saveBoardMapToCloud();
+      renderMapTab();
+      renderRecentGrid();
+      renderSoundsTab();
+      document.getElementById("unmappedQuickBar").style.display = "none";
+      toast(`✅ ${pin} → ${label} (${points} točk)`);
+    }
+    function assignSpecial(val) {
+      const pin = document.getElementById("mapPinInput").value.trim() || lastPinKey;
+      assignMapping(pin, val, 1);
+    }
+
+    function buildWizardQueue(kind) {
+      const q = [];
+      for (let n = 1; n <= 20; n++) q.push({ num: n, mult: 1, label: String(n) });
+      if (kind === "full") {
+        for (let n = 1; n <= 20; n++) q.push({ num: n, mult: 2, label: "D" + n });
+        for (let n = 1; n <= 20; n++) q.push({ num: n, mult: 3, label: "T" + n });
+        q.push({ num: 25, mult: 1, label: "25" });
+        q.push({ num: 50, mult: 1, label: "50" });
+      }
+      return q;
+    }
+    function startWizard(kind) {
+      wizardQueue = buildWizardQueue(kind);
+      wizardIdx = 0;
+      wizardActive = true;
+      document.getElementById("wizardIdle").style.display = "none";
+      document.getElementById("wizardActive").style.display = "block";
+      updateWizardUI();
+    }
+    function stopWizard() {
+      wizardActive = false;
+      document.getElementById("wizardIdle").style.display = "block";
+      document.getElementById("wizardActive").style.display = "none";
+    }
+    function updateWizardUI() {
+      if (wizardIdx >= wizardQueue.length) {
+        stopWizard();
+        toast("🎉 Umerjanje tarče končano!");
+        return;
+      }
+      const item = wizardQueue[wizardIdx];
+      document.getElementById("wizardProgress").textContent = `${wizardIdx + 1} / ${wizardQueue.length}`;
+      document.getElementById("wizardTarget").textContent = item.label;
+    }
+    function assignWizardPin(pin) {
+      const item = wizardQueue[wizardIdx];
+      assignMapping(pin, item.num, item.mult);
+      wizardIdx++;
+      updateWizardUI();
+    }
+    function wizardSkip() { wizardIdx++; updateWizardUI(); }
+    function wizardPrev() { if (wizardIdx > 0) wizardIdx--; updateWizardUI(); }
+
+    function clearBoardMap() {
+      if (!confirm("Izbrišem VSA nastavljena polja tarče?")) return;
+      settings.boardMap = {};
+      saveSettings();
+      saveBoardMapToCloud();
+      renderMapTab();
+      renderRecentGrid();
+      renderSoundsTab();
+    }
+
+    function renderMapTab() {
+      const ng = document.getElementById("mapNumGrid");
+      if (!ng.children.length) {
+        for (let n = 1; n <= 20; n++) {
+          const b = document.createElement("button");
+          b.className = "num-btn";
+          b.textContent = n;
+          b.onclick = () => {
+            const pin = document.getElementById("mapPinInput").value.trim() || lastPinKey;
+            assignMapping(pin, n, mapMult === 25 ? 1 : mapMult);
+          };
+          ng.appendChild(b);
+        }
+      }
+
+      const entries = Object.entries(settings.boardMap);
+      document.getElementById("mapCountBadge").textContent = `${entries.length} polj`;
+      const ml = document.getElementById("mapList");
+      ml.innerHTML = "";
+      if (!entries.length) {
+        const d = document.createElement("div");
+        d.className = "hint";
+        d.textContent = "Še ni nastavljenih polj. Zaženi čarovnika zgoraj ali nastavi ročno.";
+        ml.appendChild(d);
+        return;
+      }
+      entries.sort((a, b) => (a[1].points - b[1].points) || a[1].label.localeCompare(b[1].label));
+      for (const [pin, m] of entries) {
+        const row = document.createElement("div");
+        row.className = "map-item";
+        const left = document.createElement("div");
+        left.innerHTML = `<b></b> <span style="color:var(--muted);font-size:12px;"></span>`;
+        left.querySelector("b").textContent = `${m.label}`;
+        left.querySelector("span").textContent = `(${m.points} tčk)  ←  ${pin}`;
+        row.appendChild(left);
+        const del = document.createElement("button");
+        del.className = "btn-icon danger";
+        del.textContent = "🗑️";
+        del.onclick = () => {
+          delete settings.boardMap[pin];
+          saveSettings();
+          saveBoardMapToCloud();
+          renderMapTab();
+          renderRecentGrid();
+          renderSoundsTab();
+        };
+        row.appendChild(del);
+        ml.appendChild(row);
+      }
+      updateMapPreview();
+    }
+
+    // =====================================================
+    // MAPE, SNEMANJE & PREGLED POSNETKOV (TAB 2)
     // =====================================================
     function renderPlayFolderChips() {
       const wrap = document.getElementById("playFolderChips");
@@ -1169,30 +1500,30 @@
       if (cta) cta.style.display = totalSounds === 0 ? "block" : "none";
     }
 
+    function setSoundViewMode(m) {
+      settings.soundViewMode = m;
+      saveSettings();
+      document.getElementById("viewCheckedBtn").classList.toggle("active", m === "checked");
+      document.getElementById("viewSingleBtn").classList.toggle("active", m === "single");
+      renderSoundsTab();
+    }
+
+    function onRecordFolderChange() {
+      settings.selectedFolder = document.getElementById("recordFolderSelect").value || "Privzeta";
+      saveSettings();
+      renderSoundsTab();
+    }
+
     function syncTargetKey(val) {
       const k = val.trim();
-      document.getElementById("targetLabelInput").value = k ? formatTargetName(k) : "";
       if (!isRecording) {
-        document.getElementById("recBtn").textContent = k ? `🎙️ POSNEMI ZVOK ZA: ${k}` : "🎙️ POSNEMI ZVOK";
+        document.getElementById("recBtn").textContent = k ? `🎙️ POSNEMI ZVOK ZA: ${displayTarget(k)}` : "🎙️ POSNEMI ZVOK";
       }
     }
-
     function useLastHit() {
-      if (!lastHitKey) return toast("Najprej zadeni tarčo!");
-      document.getElementById("targetKeyInput").value = lastHitKey;
-      syncTargetKey(lastHitKey);
-    }
-
-    function saveLabelForCurrentKey(val) {
-      const k = document.getElementById("targetKeyInput").value.trim();
-      if (!k) return;
-      const clean = val.trim();
-      if (clean) settings.labels[k] = clean;
-      else delete settings.labels[k];
-      saveSettings();
-      renderRecentHits();
-      renderSoundsTab();
-      toast(`Ime shranjeno: ${k} → ${clean || "(odstranjeno)"}`);
+      if (!lastPinKey) return toast("Najprej zadeni tarčo!");
+      document.getElementById("targetKeyInput").value = lastPinKey;
+      syncTargetKey(lastPinKey);
     }
 
     function createNewFolder() {
@@ -1206,9 +1537,7 @@
       saveSettings();
       renderPlayFolderChips();
       renderSoundsTab();
-      toast(`Mapa '${name}' ustvarjena`);
     }
-
     async function deleteFolder(folder) {
       if (folder === "Privzeta") return;
       if (!confirm(`Izbrišem mapo '${folder}' in vse posnetke v njej?`)) return;
@@ -1225,63 +1554,55 @@
     }
 
     function renderSoundsTab() {
-      // Folder select
+      const folders = Object.keys(soundDB);
       const sel = document.getElementById("recordFolderSelect");
-      const curSel = sel.value || settings.selectedFolder || "Privzeta";
+      const chosen = soundDB[settings.selectedFolder] ? settings.selectedFolder : "Privzeta";
       sel.innerHTML = "";
-      for (const f of Object.keys(soundDB)) {
+      for (const f of folders) {
         const o = document.createElement("option");
-        o.value = f;
-        o.textContent = f;
+        o.value = f; o.textContent = f;
         sel.appendChild(o);
       }
-      const chosenFolder = soundDB[curSel] ? curSel : "Privzeta";
-      sel.value = chosenFolder;
-      settings.selectedFolder = chosenFolder;
+      sel.value = chosen;
+      settings.selectedFolder = chosen;
 
-      // Lock badge
-      const unlocked = activeFolders.has(chosenFolder);
+      const unlocked = activeFolders.has(chosen);
       const badge = document.getElementById("lockBadge");
       badge.className = "badge " + (unlocked ? "open" : "lock");
       badge.textContent = unlocked ? "🔓 Odklenjeno" : "🔒 Zaklenjeno";
 
-      // Quick key chips
-      const qk = document.getElementById("quickKeyChips");
-      qk.innerHTML = "";
-      const suggestions = Array.from(new Set([lastHitKey, "1-18", "11-17"].filter(Boolean)));
-      for (const k of suggestions) {
-        const c = document.createElement("button");
-        c.className = "chip hit";
-        const lbl = formatTargetName(k);
-        c.textContent = lbl ? `${k} (${lbl})` : k;
-        c.onclick = () => {
-          document.getElementById("targetKeyInput").value = k;
-          syncTargetKey(k);
-        };
-        qk.appendChild(c);
-      }
-
-      // Folder manager list
+      // Seznam map — klik na vrstico zamenja aktivno izbrano mapo, kljukica pa vklopi/izklopi Random Mix + prikaz!
       const fm = document.getElementById("folderManagerList");
       fm.innerHTML = "";
-      for (const f of Object.keys(soundDB)) {
+      for (const f of folders) {
         const cnt = Object.keys(soundDB[f]).length;
         const row = document.createElement("div");
-        row.className = "folder-row" + (activeFolders.has(f) ? " active" : "");
+        row.className = "folder-row" + (activeFolders.has(f) ? " active" : "") + (f === chosen ? " viewing" : "");
 
         const lbl = document.createElement("label");
         const cb = document.createElement("input");
         cb.type = "checkbox";
         cb.checked = activeFolders.has(f);
-        cb.onchange = () => {
-          if (cb.checked) activeFolders.add(f);
-          else activeFolders.delete(f);
+        cb.onchange = (e) => {
+          e.stopPropagation();
+          if (cb.checked) {
+            activeFolders.add(f);
+            settings.selectedFolder = f; // takoj prikaži označeno mapo!
+          } else {
+            activeFolders.delete(f);
+          }
           saveSettings();
           renderPlayFolderChips();
           renderSoundsTab();
         };
         const sp = document.createElement("span");
         sp.textContent = `${f} (${cnt} zvokov)`;
+        sp.onclick = (e) => {
+          e.preventDefault();
+          settings.selectedFolder = f;
+          saveSettings();
+          renderSoundsTab();
+        };
         lbl.appendChild(cb);
         lbl.appendChild(sp);
         row.appendChild(lbl);
@@ -1290,229 +1611,184 @@
           const del = document.createElement("button");
           del.className = "btn-icon danger";
           del.textContent = "🗑️";
-          del.title = "Izbriši mapo";
-          del.onclick = () => deleteFolder(f);
+          del.onclick = (e) => { e.stopPropagation(); deleteFolder(f); };
           row.appendChild(del);
         }
         fm.appendChild(row);
       }
 
-      // Sound list for selected folder
-      document.getElementById("soundListTitle").textContent = `Posnetki v '${chosenFolder}'`;
+      // View mode gumbi
+      document.getElementById("viewCheckedBtn").classList.toggle("active", settings.soundViewMode !== "single");
+      document.getElementById("viewSingleBtn").classList.toggle("active", settings.soundViewMode === "single");
+
+      // KATERE MAPE PRIKAŽEMO V PREGLEDU POSNETKOV:
+      const showFolders = settings.soundViewMode === "single"
+        ? [chosen]
+        : folders.filter(f => activeFolders.has(f));
+
+      document.getElementById("soundListTitle").textContent = settings.soundViewMode === "single"
+        ? `Posnetki: ${chosen}`
+        : `Posnetki (${showFolders.length} označenih map)`;
+
       const sl = document.getElementById("soundList");
       sl.innerHTML = "";
-      const entries = soundDB[chosenFolder] || {};
-      const keys = Object.keys(entries).sort();
-      if (!keys.length) {
-        const p = document.createElement("div");
-        p.className = "hint";
-        p.style.margin = "4px 0";
-        p.textContent = `V mapi '${chosenFolder}' še ni posnetkov.`;
-        sl.appendChild(p);
+      if (!showFolders.length) {
+        const d = document.createElement("div");
+        d.className = "hint";
+        d.textContent = "Obkljukaj vsaj eno mapo zgoraj, da se prikažejo njeni posnetki.";
+        sl.appendChild(d);
         return;
       }
 
-      for (const k of keys) {
-        const item = entries[k];
-        const row = document.createElement("div");
-        row.className = "sound-item";
+      for (const f of showFolders) {
+        const fUnlocked = activeFolders.has(f);
+        const entries = soundDB[f] || {};
+        const keys = Object.keys(entries).sort();
 
-        const meta = document.createElement("div");
-        meta.className = "sound-meta";
-        const keyEl = document.createElement("div");
-        keyEl.className = "sound-key";
-        keyEl.textContent = k;
-        const subEl = document.createElement("div");
-        subEl.className = "sound-sub";
-        const lbl = formatTargetName(k);
-        subEl.textContent = (lbl ? lbl + " • " : "") + (item.ext || "webm").toUpperCase();
-        meta.appendChild(keyEl);
-        meta.appendChild(subEl);
-        row.appendChild(meta);
+        const hdr = document.createElement("div");
+        hdr.className = "folder-group-hdr";
+        const hl = document.createElement("span");
+        hl.textContent = `📁 ${f} (${keys.length})`;
+        const hr = document.createElement("span");
+        hr.textContent = fUnlocked ? "🔓" : "🔒";
+        hdr.appendChild(hl);
+        hdr.appendChild(hr);
+        sl.appendChild(hdr);
 
-        const acts = document.createElement("div");
-        acts.className = "row";
-
-        const playBtn = document.createElement("button");
-        playBtn.className = "btn-icon play";
-        playBtn.textContent = "▶️";
-        playBtn.onclick = () => {
-          ensureAudioCtx();
-          playEntry(item);
-        };
-        acts.appendChild(playBtn);
-
-        const reRec = document.createElement("button");
-        reRec.className = "btn-icon";
-        reRec.textContent = "🎙️";
-        reRec.title = "Ponovno posnemi";
-        reRec.onclick = () => {
-          document.getElementById("targetKeyInput").value = k;
-          syncTargetKey(k);
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        };
-        acts.appendChild(reRec);
-
-        if (unlocked) {
-          const delBtn = document.createElement("button");
-          delBtn.className = "btn-icon danger";
-          delBtn.textContent = "🗑️";
-          delBtn.title = "Izbriši posnetek";
-          delBtn.onclick = async () => {
-            if (soundDB[chosenFolder]?.[k]?.url) URL.revokeObjectURL(soundDB[chosenFolder][k].url);
-            delete soundDB[chosenFolder][k];
-            await deleteEntry(chosenFolder, k);
-            renderPlayFolderChips();
-            renderSoundsTab();
-          };
-          acts.appendChild(delBtn);
-        } else {
-          const lock = document.createElement("span");
-          lock.textContent = "🔒";
-          lock.style.padding = "0 6px";
-          acts.appendChild(lock);
+        if (!keys.length) {
+          const p = document.createElement("div");
+          p.className = "hint";
+          p.style.margin = "4px 4px 8px";
+          p.textContent = `V mapi '${f}' še ni posnetkov.`;
+          sl.appendChild(p);
+          continue;
         }
 
-        row.appendChild(acts);
-        sl.appendChild(row);
-      }
-    }
+        for (const k of keys) {
+          const item = entries[k];
+          const row = document.createElement("div");
+          row.className = "sound-item";
 
-    // Robustno snemanje z mikrofonom
-    function showRecError(msg) {
-      const box = document.getElementById("recError");
-      box.textContent = msg;
-      box.style.display = "block";
-    }
-    function hideRecError() {
-      document.getElementById("recError").style.display = "none";
-    }
+          const meta = document.createElement("div");
+          meta.className = "sound-meta";
+          const disp = displayTarget(k);
+          const keyEl = document.createElement("div");
+          keyEl.className = "sound-key";
+          keyEl.textContent = disp;
+          const subEl = document.createElement("div");
+          subEl.className = "sound-sub";
+          subEl.textContent = (disp !== k ? `${k} • ` : "") + (item.ext || "webm").toUpperCase();
+          meta.appendChild(keyEl);
+          meta.appendChild(subEl);
+          row.appendChild(meta);
 
-    function createMediaRecorderSafe(stream) {
-      const candidates = [
-        "audio/webm;codecs=opus",
-        "audio/webm",
-        "audio/mp4",
-        "audio/ogg;codecs=opus",
-        "audio/ogg"
-      ];
-      if (typeof MediaRecorder === "undefined") {
-        throw new Error("Brskalnik ne podpira MediaRecorder snemanja.");
-      }
-      for (const mime of candidates) {
-        try {
-          if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(mime)) {
-            return { recorder: new MediaRecorder(stream, { mimeType: mime }), mime };
+          const acts = document.createElement("div");
+          acts.className = "row";
+
+          const playBtn = document.createElement("button");
+          playBtn.className = "btn-icon play";
+          playBtn.textContent = "▶️";
+          playBtn.onclick = () => { ensureAudioCtx(); playEntry(item); };
+          acts.appendChild(playBtn);
+
+          const reRec = document.createElement("button");
+          reRec.className = "btn-icon";
+          reRec.textContent = "🎙️";
+          reRec.onclick = () => {
+            settings.selectedFolder = f;
+            saveSettings();
+            document.getElementById("recordFolderSelect").value = f;
+            document.getElementById("targetKeyInput").value = k;
+            syncTargetKey(k);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          };
+          acts.appendChild(reRec);
+
+          if (fUnlocked) {
+            const delBtn = document.createElement("button");
+            delBtn.className = "btn-icon danger";
+            delBtn.textContent = "🗑️";
+            delBtn.onclick = async () => {
+              if (soundDB[f]?.[k]?.url) URL.revokeObjectURL(soundDB[f][k].url);
+              delete soundDB[f][k];
+              await deleteEntry(f, k);
+              renderPlayFolderChips();
+              renderSoundsTab();
+            };
+            acts.appendChild(delBtn);
+          } else {
+            const lk = document.createElement("span");
+            lk.textContent = "🔒";
+            lk.style.padding = "0 6px";
+            acts.appendChild(lk);
           }
-        } catch (_) {}
+          row.appendChild(acts);
+          sl.appendChild(row);
+        }
+      }
+    }
+
+    // ---- SNEMANJE ----
+    function showRecError(msg) { const b = document.getElementById("recError"); b.textContent = msg; b.style.display = "block"; }
+    function hideRecError() { document.getElementById("recError").style.display = "none"; }
+    function createMediaRecorderSafe(stream) {
+      for (const mime of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus", "audio/ogg"]) {
+        try { if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(mime)) return { recorder: new MediaRecorder(stream, { mimeType: mime }), mime }; } catch (_) {}
       }
       return { recorder: new MediaRecorder(stream), mime: "" };
     }
-
     async function toggleRecording() {
       const btn = document.getElementById("recBtn");
       hideRecError();
-
       if (isRecording) {
         isRecording = false;
         if (recTimer) { clearInterval(recTimer); recTimer = null; }
         try { mediaRecorder.stop(); } catch (_) {}
         return;
       }
-
-      const key = document.getElementById("targetKeyInput").value.trim() || lastHitKey;
-      if (!key) {
-        showRecError("Najprej zadeni polje na tarči ali vpiši kodo polja (npr. 1-18).");
-        return;
-      }
+      const key = document.getElementById("targetKeyInput").value.trim() || lastPinKey;
+      if (!key) return showRecError("Najprej zadeni polje ali vpiši kodo (npr. 8-12).");
       const folder = document.getElementById("recordFolderSelect").value || "Privzeta";
-
       if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
-        showRecError("Brskalnik blokira mikrofon na http:// naslovu. Odpri https://pegantitrobec-sketch.github.io/pikado-pro/!");
-        return;
+        return showRecError("Mikrofon dela samo na https://pegantitrobec-sketch.github.io/pikado-pro/!");
       }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showRecError("Ta brskalnik ne omogoča dostopa do mikrofona. Odpri stran v Chrome ali Safari.");
-        return;
-      }
-
+      if (!navigator.mediaDevices?.getUserMedia) return showRecError("Brskalnik ne podpira mikrofona.");
       try {
-        recStream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: true, noiseSuppression: true }
-        });
+        recStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
       } catch (err) {
-        const name = err?.name || "";
-        if (name === "NotAllowedError" || name === "PermissionDeniedError") {
-          showRecError("Dovoljenje za mikrofon je zavrnjeno. Tapni ikono ključavnice/nastavitev ob naslovu in nastavi Mikrofon → Dovoli, nato osveži stran.");
-        } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
-          showRecError("Mikrofon ni zaznan na tej napravi.");
-        } else {
-          showRecError(`Napaka mikrofona (${name || "Error"}): ${err?.message || err}`);
-        }
-        return;
+        return showRecError(err?.name === "NotAllowedError"
+          ? "Dovoljenje za mikrofon je blokirano — klikni ikono ključavnice ob URL in nastavi Mikrofon → Dovoli."
+          : `Napaka mikrofona: ${err?.message || err}`);
       }
-
       try {
         const { recorder, mime } = createMediaRecorderSafe(recStream);
-        mediaRecorder = recorder;
-        recordingForKey = key;
-        recordingFolder = folder;
-        audioChunks = [];
-
-        mediaRecorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) audioChunks.push(e.data);
-        };
+        mediaRecorder = recorder; recordingForKey = key; recordingFolder = folder; audioChunks = [];
+        mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
         mediaRecorder.onstop = async () => {
-          if (recStream) {
-            recStream.getTracks().forEach(t => t.stop());
-            recStream = null;
-          }
+          if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
           btn.classList.remove("recording");
-          btn.textContent = `🎙️ POSNEMI ZVOK ZA: ${key}`;
-
-          if (!audioChunks.length) {
-            showRecError("Posnetek je prazen. Poskusi držati snemanje vsaj 0,5 sekunde.");
-            return;
-          }
-          const finalMime = mediaRecorder.mimeType || mime || audioChunks[0].type || "audio/webm";
-          const ext = guessExt(finalMime);
-          const blob = new Blob(audioChunks, { type: finalMime });
-
+          btn.textContent = `🎙️ POSNEMI ZVOK ZA: ${displayTarget(key)}`;
+          if (!audioChunks.length) return showRecError("Posnetek je prazen.");
+          const mt = mediaRecorder.mimeType || mime || audioChunks[0].type || "audio/webm";
+          const ext = guessExt(mt);
+          const blob = new Blob(audioChunks, { type: mt });
           if (!soundDB[recordingFolder]) soundDB[recordingFolder] = {};
-          if (soundDB[recordingFolder][recordingForKey]?.url) {
-            URL.revokeObjectURL(soundDB[recordingFolder][recordingForKey].url);
-          }
-          const entry = {
-            url: URL.createObjectURL(blob),
-            blob,
-            ext,
-            buffer: null,
-            decodeFailed: false
-          };
+          if (soundDB[recordingFolder][recordingForKey]?.url) URL.revokeObjectURL(soundDB[recordingFolder][recordingForKey].url);
+          const entry = { url: URL.createObjectURL(blob), blob, ext, buffer: null, decodeFailed: false };
           soundDB[recordingFolder][recordingForKey] = entry;
           await saveEntry(recordingFolder, recordingForKey, blob, ext);
           decodeIntoEntry(entry);
-
-          // Shrani tudi morebitno ime polja
-          const lbl = document.getElementById("targetLabelInput").value.trim();
-          if (lbl) {
-            settings.labels[recordingForKey] = lbl;
-            saveSettings();
-          }
-
+          activeFolders.add(recordingFolder);
+          saveSettings();
           renderPlayFolderChips();
           renderSoundsTab();
-          toast(`💾 Shranjeno v '${recordingFolder}': ${recordingForKey}`);
+          toast(`💾 Shranjeno v '${recordingFolder}': ${displayTarget(recordingForKey)}`);
         };
-
         mediaRecorder.start();
-        isRecording = true;
-        recStartMs = Date.now();
+        isRecording = true; recStartMs = Date.now();
         btn.classList.add("recording");
-        btn.textContent = `⏹️ USTAVI (0.0s)`;
         recTimer = setInterval(() => {
-          const sec = ((Date.now() - recStartMs) / 1000).toFixed(1);
-          btn.textContent = `⏹️ USTAVI (${sec}s) — ${recordingForKey}`;
+          btn.textContent = `⏹️ USTAVI (${((Date.now() - recStartMs) / 1000).toFixed(1)}s)`;
         }, 100);
       } catch (err) {
         if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
@@ -1533,181 +1809,124 @@
         await saveEntry(folder, key, f, ext);
         decodeIntoEntry(entry);
       }
+      activeFolders.add(folder);
+      saveSettings();
       renderPlayFolderChips();
       renderSoundsTab();
       toast(`✅ Uvoženih ${files.length} zvokov v '${folder}'`);
     }
 
     // =====================================================
-    // 100% OFFLINE ZIP (STORE writer + STORE/DEFLATE reader)
+    // OFFLINE ZIP (STORE writer + STORE/DEFLATE reader)
     // =====================================================
     const crcTable = new Uint32Array(256);
-    for (let i = 0; i < 256; i++) {
-      let c = i;
-      for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-      crcTable[i] = c >>> 0;
-    }
-    function crc32(buf) {
-      let c = 0xFFFFFFFF;
-      for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
-      return (c ^ 0xFFFFFFFF) >>> 0;
-    }
+    for (let i = 0; i < 256; i++) { let c = i; for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); crcTable[i] = c >>> 0; }
+    function crc32(buf) { let c = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
 
     async function createZipBlob(filesArr) {
-      const enc = new TextEncoder();
-      const parts = [], central = [];
+      const enc = new TextEncoder(), parts = [], central = [];
       let offset = 0;
       for (const f of filesArr) {
-        const nameBytes = enc.encode(f.name);
-        const data = new Uint8Array(await f.blob.arrayBuffer());
-        const crc = crc32(data);
-
-        const lh = new ArrayBuffer(30 + nameBytes.length);
-        const lv = new DataView(lh);
-        lv.setUint32(0, 0x04034b50, true);
-        lv.setUint16(4, 20, true);
-        lv.setUint16(6, 0x0800, true);
-        lv.setUint16(8, 0, true);
-        lv.setUint32(14, crc, true);
-        lv.setUint32(18, data.length, true);
-        lv.setUint32(22, data.length, true);
-        lv.setUint16(26, nameBytes.length, true);
-        new Uint8Array(lh).set(nameBytes, 30);
-        parts.push(lh, data);
-
-        const ch = new ArrayBuffer(46 + nameBytes.length);
-        const cv = new DataView(ch);
-        cv.setUint32(0, 0x02014b50, true);
-        cv.setUint16(4, 20, true);
-        cv.setUint16(6, 20, true);
-        cv.setUint16(8, 0x0800, true);
-        cv.setUint16(10, 0, true);
-        cv.setUint32(16, crc, true);
-        cv.setUint32(20, data.length, true);
-        cv.setUint32(24, data.length, true);
-        cv.setUint16(28, nameBytes.length, true);
-        cv.setUint32(42, offset, true);
-        new Uint8Array(ch).set(nameBytes, 46);
-        central.push(ch);
-        offset += lh.byteLength + data.length;
+        const nb = enc.encode(f.name), d = new Uint8Array(await f.blob.arrayBuffer()), crc = crc32(d);
+        const lh = new ArrayBuffer(30 + nb.length), lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+        lv.setUint32(14, crc, true); lv.setUint32(18, d.length, true); lv.setUint32(22, d.length, true); lv.setUint16(26, nb.length, true);
+        new Uint8Array(lh).set(nb, 30); parts.push(lh, d);
+        const ch = new ArrayBuffer(46 + nb.length), cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true);
+        cv.setUint32(16, crc, true); cv.setUint32(20, d.length, true); cv.setUint32(24, d.length, true); cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true);
+        new Uint8Array(ch).set(nb, 46); central.push(ch); offset += lh.byteLength + d.length;
       }
-      const centralSize = central.reduce((s, b) => s + b.byteLength, 0);
-      const eocd = new ArrayBuffer(22);
-      const ev = new DataView(eocd);
-      ev.setUint32(0, 0x06054b50, true);
-      ev.setUint16(8, filesArr.length, true);
-      ev.setUint16(10, filesArr.length, true);
-      ev.setUint32(12, centralSize, true);
-      ev.setUint32(16, offset, true);
-      return new Blob([...parts, ...central, eocd], { type: "application/zip" });
+      const cs = central.reduce((s, b) => s + b.byteLength, 0);
+      const eo = new ArrayBuffer(22), ev = new DataView(eo);
+      ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, filesArr.length, true); ev.setUint16(10, filesArr.length, true); ev.setUint32(12, cs, true); ev.setUint32(16, offset, true);
+      return new Blob([...parts, ...central, eo], { type: "application/zip" });
     }
-
     async function inflateRaw(raw) {
-      if (typeof DecompressionStream === "undefined") throw new Error("Brskalnik ne podpira DEFLATE ZIP.");
       const st = new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
       return new Uint8Array(await new Response(st).arrayBuffer());
     }
-
     async function readZipEntries(file) {
       const buf = new Uint8Array(await file.arrayBuffer());
       const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
-      const dec = new TextDecoder("utf-8");
-      const out = [];
-
+      const dec = new TextDecoder("utf-8"), out = [];
       let eocdPos = -1;
       for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) {
         if (dv.getUint32(i, true) === 0x06054b50) { eocdPos = i; break; }
       }
-      if (eocdPos !== -1) {
-        const total = dv.getUint16(eocdPos + 10, true);
-        let cpos = dv.getUint32(eocdPos + 16, true);
-        for (let i = 0; i < total && cpos + 46 <= buf.length; i++) {
-          if (dv.getUint32(cpos, true) !== 0x02014b50) break;
-          const cm = dv.getUint16(cpos + 10, true);
-          const cs = dv.getUint32(cpos + 20, true);
-          const nl = dv.getUint16(cpos + 28, true);
-          const el = dv.getUint16(cpos + 30, true);
-          const cl = dv.getUint16(cpos + 32, true);
-          const lo = dv.getUint32(cpos + 42, true);
-          const name = dec.decode(buf.subarray(cpos + 46, cpos + 46 + nl));
-          cpos += 46 + nl + el + cl;
-          if (name.endsWith("/") || name.includes("__MACOSX/")) continue;
-          if (lo + 30 > buf.length || dv.getUint32(lo, true) !== 0x04034b50) continue;
-          const lnl = dv.getUint16(lo + 26, true);
-          const lel = dv.getUint16(lo + 28, true);
-          const ds = lo + 30 + lnl + lel;
-          const raw = buf.subarray(ds, ds + cs);
-          try {
-            const bytes = cm === 0 ? raw : (cm === 8 ? await inflateRaw(raw) : null);
-            if (bytes) out.push({ name, bytes, blob: new Blob([bytes], { type: guessMimeFromName(name) }) });
-          } catch (e) { console.warn("Preskakujem", name, e); }
-        }
-        return out;
+      if (eocdPos === -1) return out;
+      const total = dv.getUint16(eocdPos + 10, true);
+      let cpos = dv.getUint32(eocdPos + 16, true);
+      for (let i = 0; i < total && cpos + 46 <= buf.length; i++) {
+        if (dv.getUint32(cpos, true) !== 0x02014b50) break;
+        const cm = dv.getUint16(cpos + 10, true), cs = dv.getUint32(cpos + 20, true);
+        const nl = dv.getUint16(cpos + 28, true), el = dv.getUint16(cpos + 30, true), cl = dv.getUint16(cpos + 32, true);
+        const lo = dv.getUint32(cpos + 42, true);
+        const name = dec.decode(buf.subarray(cpos + 46, cpos + 46 + nl));
+        cpos += 46 + nl + el + cl;
+        if (name.endsWith("/") || name.includes("__MACOSX/")) continue;
+        if (lo + 30 > buf.length || dv.getUint32(lo, true) !== 0x04034b50) continue;
+        const ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+        const raw = buf.subarray(ds, ds + cs);
+        const bytes = cm === 0 ? raw : (cm === 8 && typeof DecompressionStream !== "undefined" ? await inflateRaw(raw) : null);
+        if (bytes) out.push({ name, bytes, blob: new Blob([bytes], { type: guessMimeFromName(name) }) });
       }
       return out;
     }
 
-    async function exportCheckedFoldersZip() {
+    async function buildCheckedZip() {
       const checked = Array.from(activeFolders).filter(f => soundDB[f] && Object.keys(soundDB[f]).length > 0);
-      if (!checked.length) {
-        alert("Obkljukaj vsaj eno mapo, ki vsebuje posnetke.");
-        return;
-      }
+      if (!checked.length) return null;
       const filesArr = [];
       let totalSounds = 0;
       for (const f of checked) {
         for (const k of Object.keys(soundDB[f])) {
-          const item = soundDB[f][k];
-          const ext = item.ext || guessExt(item.blob?.type);
-          filesArr.push({ name: checked.length > 1 ? `${f}/${k}.${ext}` : `${k}.${ext}`, blob: item.blob });
+          const it = soundDB[f][k];
+          filesArr.push({ name: checked.length > 1 ? `${f}/${k}.${it.ext || "webm"}` : `${k}.${it.ext || "webm"}`, blob: it.blob });
           totalSounds++;
         }
       }
-      // Dodaj tudi imena polj (Double 1, Bull, ...)
-      if (Object.keys(settings.labels || {}).length) {
-        filesArr.push({
-          name: "labels.json",
-          blob: new Blob([JSON.stringify(settings.labels, null, 2)], { type: "application/json" })
-        });
+      if (Object.keys(settings.boardMap || {}).length) {
+        filesArr.push({ name: "board_map.json", blob: new Blob([JSON.stringify(settings.boardMap, null, 2)], { type: "application/json" }) });
       }
-      const zipBlob = await createZipBlob(filesArr);
-      const zipName = checked.length === 1 ? `${checked[0]}.zip` : "Pikado_Mape.zip";
+      const blob = await createZipBlob(filesArr);
+      const name = checked.length === 1 ? `${checked[0]}.zip` : "Pikado_Mape.zip";
+      return { blob, name, totalSounds, folderCount: checked.length };
+    }
+
+    async function exportCheckedFoldersZip() {
+      const built = await buildCheckedZip();
+      if (!built) return alert("Obkljukaj vsaj eno mapo s posnetki.");
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(zipBlob);
-      a.download = zipName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      a.href = URL.createObjectURL(built.blob);
+      a.download = built.name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      toast(`💾 Izvoženo: ${zipName} (${totalSounds} zvokov)`);
+      toast(`💾 Izvoženo: ${built.name} (${built.totalSounds} zvokov)`);
     }
 
     async function importZipFile(file) {
-      if (!file) return;
-      const fallbackFolder = file.name.replace(/\.zip$/i, "").replace(/\s*\(\d+\)\s*$/, "").trim() || "Uvoženo";
+      if (!file) return 0;
+      const fallback = file.name.replace(/\.zip$/i, "").replace(/\s*\(\d+\)\s*$/, "").trim() || "Uvoženo";
       try {
         const entries = await readZipEntries(file);
         const touched = new Set();
         let count = 0;
         for (const e of entries) {
-          if (e.name.toLowerCase().endsWith("labels.json")) {
+          if (e.name.toLowerCase().endsWith("board_map.json")) {
             try {
-              const parsed = JSON.parse(new TextDecoder("utf-8").decode(e.bytes));
-              if (parsed && typeof parsed === "object") {
-                settings.labels = { ...settings.labels, ...parsed };
-                saveSettings();
-              }
+              const bm = JSON.parse(new TextDecoder("utf-8").decode(e.bytes));
+              if (bm && typeof bm === "object") { settings.boardMap = { ...settings.boardMap, ...bm }; saveSettings(); renderMapTab(); }
             } catch (_) {}
             continue;
           }
           if (!/\.(mp3|wav|webm|ogg|m4a|mp4)$/i.test(e.name)) continue;
           const parts = e.name.replace(/\\/g, "/").split("/").filter(Boolean);
           const fn = parts.pop();
-          const folder = parts.length ? parts[parts.length - 1].trim() : fallbackFolder;
+          const folder = parts.length ? parts[parts.length - 1].trim() : fallback;
           const key = fn.replace(/\.[^/.]+$/, "").trim();
           const ext = getExtFromName(fn);
           if (!key) continue;
-
           if (!soundDB[folder]) soundDB[folder] = {};
           activeFolders.add(folder);
           touched.add(folder);
@@ -1722,164 +1941,187 @@
         saveSettings();
         renderPlayFolderChips();
         renderSoundsTab();
-        toast(count ? `✅ Uvoženo: ${touched.size} map (${count} zvokov)` : "⚠️ V ZIP ni zvočnih datotek.");
+        renderRecentGrid();
+        toast(count ? `✅ Uvoženo: ${count} zvokov (${Array.from(touched).join(", ")})` : "⚠️ V ZIP ni zvočnih datotek.");
+        return count;
       } catch (err) {
         toast("⚠️ Napaka ZIP: " + err.message);
+        return 0;
       }
     }
 
     // =====================================================
-    // GOOGLE DRIVE SKUPNA MAPA (NEPOSREDNO PREK CORS-ODPRTEGA ENDPOINTA!)
+    // GOOGLE DRIVE MOST (Google Apps Script: seznam + prenos + nalaganje!)
     // =====================================================
-    let sharedDriveFiles = [...DRIVE_DEFAULT_FILES];
-
-    function driveDirectUrl(fileId) {
-      return `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download&confirm=t`;
-    }
-
-    function extractDriveFileId(input) {
-      const s = String(input || "").trim();
-      if (!s) return null;
-      const m1 = /\/d\/([a-zA-Z0-9_-]{10,})/.exec(s);
-      if (m1) return m1[1];
-      const m2 = /[?&]id=([a-zA-Z0-9_-]{10,})/.exec(s);
-      if (m2) return m2[1];
-      if (/^[a-zA-Z0-9_-]{20,}$/.test(s)) return s;
-      return null;
-    }
-
-    function renderDriveFilesInfo() {
-      const el = document.getElementById("driveFilesInfo");
+    function setDriveStatus(msg) {
+      const el = document.getElementById("driveSyncStatus");
       if (!el) return;
-      const names = sharedDriveFiles.map(f => f.name || f.id).join(", ");
-      el.textContent = `Paketi za samodejni prenos (${sharedDriveFiles.length}): ${names}`;
+      el.style.display = "block";
+      el.textContent = msg;
     }
 
-    async function loadSharedDriveFiles() {
+    async function loadDriveScriptUrlFromCloud() {
       const base = FIREBASE_DB.replace(/\/+$/, "");
       try {
-        const r = await fetch(`${base}/pikado/drive_files.json`, { cache: "no-store" });
-        if (r.ok) {
-          const data = await r.json();
-          const map = new Map();
-          for (const f of DRIVE_DEFAULT_FILES) map.set(f.id, f);
-          if (data && typeof data === "object") {
-            const list = Array.isArray(data) ? data : Object.values(data);
-            for (const f of list) {
-              if (f && f.id) map.set(f.id, { id: f.id, name: f.name || "Drive_zvoki.zip" });
-            }
-          }
-          sharedDriveFiles = Array.from(map.values());
+        const r = await fetch(`${base}/pikado/drive_script_url.json`, { cache: "no-store" });
+        if (!r.ok) return;
+        const val = await r.json();
+        if (typeof val === "string" && val.startsWith("https://script.google.com/")) {
+          settings.driveScriptUrl = val;
+          saveSettings();
+          const inp = document.getElementById("driveScriptUrlInput");
+          if (inp) inp.value = val;
         }
       } catch (_) {}
-      renderDriveFilesInfo();
     }
 
-    async function addSharedDriveFile() {
-      const inp = document.getElementById("addDriveLinkInput");
-      const fid = extractDriveFileId(inp.value);
-      if (!fid) {
-        toast("⚠️ Prilepi veljaven Google Drive link do datoteke");
-        return;
+    async function saveDriveScriptUrl() {
+      const inp = document.getElementById("driveScriptUrlInput");
+      const url = inp.value.trim();
+      if (!url.startsWith("https://script.google.com/")) {
+        return toast("⚠️ Prilepi veljaven script.google.com/macros/s/.../exec URL");
       }
-      const name = prompt("Ime paketa / mape (npr. Anze.zip):", "Paket.zip") || "Paket.zip";
-      const cleanName = name.toLowerCase().endsWith(".zip") || /\.(mp3|wav|webm|ogg|m4a)$/i.test(name)
-        ? name.trim()
-        : name.trim() + ".zip";
+      settings.driveScriptUrl = url;
+      saveSettings();
       const base = FIREBASE_DB.replace(/\/+$/, "");
       try {
-        const r = await fetch(`${base}/pikado/drive_files/${encodeURIComponent(fid)}.json`, {
+        await fetch(`${base}/pikado/drive_script_url.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: fid, name: cleanName })
+          body: JSON.stringify(url)
         });
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        if (!sharedDriveFiles.some(x => x.id === fid)) {
-          sharedDriveFiles.push({ id: fid, name: cleanName });
-        }
-        inp.value = "";
-        renderDriveFilesInfo();
-        toast(`✅ Dodano v skupni seznam: ${cleanName}`);
+        toast("✅ Drive most shranjen za vse telefone!");
+        setDriveStatus("✅ Drive most nastavljen! Zdaj lahko prenašaš in nalagaš z 1 klikom.");
       } catch (e) {
-        toast("⚠️ Ni uspelo shraniti: " + e.message);
+        toast("Shranjeno lokalno (napaka Firebase).");
       }
+    }
+
+    function base64ToBlob(b64, mime) {
+      const bin = atob(b64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: mime || "application/octet-stream" });
+    }
+    async function blobToBase64(blob) {
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      let bin = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
     }
 
     async function downloadAllFromDrive() {
-      const btn = document.getElementById("driveSyncBtn");
-      const st = document.getElementById("driveSyncStatus");
-      if (btn) btn.disabled = true;
-      if (st) { st.style.display = "block"; st.textContent = "⏳ Preverjam seznam datotek..."; }
-
-      await loadSharedDriveFiles();
-      if (!sharedDriveFiles.length) {
-        if (st) st.textContent = "⚠️ Ni najdenih datotek za prenos.";
-        if (btn) btn.disabled = false;
+      await loadDriveScriptUrlFromCloud();
+      const scriptUrl = (settings.driveScriptUrl || "").trim();
+      if (!scriptUrl) {
+        switchTab("share");
+        document.getElementById("driveSetupDetails").open = true;
+        setDriveStatus("⚠️ Najprej enkrat nastavi Google Drive most (05_Google_Drive_Script\\Drive_Most.gs → Deploy → prilepi URL spodaj), ker Google Drive blokira neposreden prenos iz brskalnika.");
         return;
       }
 
-      let okCount = 0;
-      let errCount = 0;
-      for (let i = 0; i < sharedDriveFiles.length; i++) {
-        const f = sharedDriveFiles[i];
-        const label = f.name || `Datoteka_${i + 1}.zip`;
-        if (st) st.textContent = `⬇️ Prenašam ${i + 1}/${sharedDriveFiles.length}: ${label}...`;
-        try {
-          const res = await fetch(driveDirectUrl(f.id));
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const blob = await res.blob();
-          if (blob.size < 22) throw new Error("Prazna datoteka");
+      const btn = document.getElementById("driveDownBtn");
+      if (btn) btn.disabled = true;
+      setDriveStatus("⏳ Berem seznam datotek iz Google Drive mape...");
 
-          // Preveri, ali je datoteka ZIP (PK\x03\x04) ali posamezen zvok
-          const head = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
-          const isZip = (head[0] === 0x50 && head[1] === 0x4B);
-          if (isZip || /\.zip$/i.test(label)) {
-            await importZipFile(new File([blob], label, { type: "application/zip" }));
-          } else {
-            const key = label.replace(/\.[^/.]+$/, "").trim();
-            const ext = getExtFromName(label);
+      try {
+        const listRes = await fetch(scriptUrl, { cache: "no-store" });
+        const listData = await listRes.json();
+        if (!listData.ok) throw new Error(listData.error || "Napaka pri branju mape");
+        const files = listData.files || [];
+        if (!files.length) {
+          setDriveStatus("📂 Mapa na Google Drivu je prazna.");
+          if (btn) btn.disabled = false;
+          return;
+        }
+
+        let totalSounds = 0;
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          setDriveStatus(`⬇️ Prenašam ${i + 1}/${files.length}: ${f.name}...`);
+          const r = await fetch(`${scriptUrl}?id=${encodeURIComponent(f.id)}`, { cache: "no-store" });
+          const d = await r.json();
+          if (!d.ok || !d.base64) throw new Error(d.error || `Prazna datoteka: ${f.name}`);
+
+          const blob = base64ToBlob(d.base64, d.mime);
+          if (/\.zip$/i.test(f.name)) {
+            totalSounds += await importZipFile(new File([blob], f.name, { type: "application/zip" }));
+          } else if (/\.(mp3|wav|webm|ogg|m4a|mp4)$/i.test(f.name)) {
+            const key = f.name.replace(/\.[^/.]+$/, "").trim();
+            const ext = getExtFromName(f.name);
             if (!soundDB["Drive"]) soundDB["Drive"] = {};
             activeFolders.add("Drive");
             const entry = { url: URL.createObjectURL(blob), blob, ext, buffer: null, decodeFailed: false };
             soundDB["Drive"][key] = entry;
             await saveEntry("Drive", key, blob, ext);
             decodeIntoEntry(entry);
+            totalSounds++;
+          } else if (f.name.toLowerCase() === "board_map.json") {
+            const bm = JSON.parse(await blob.text());
+            if (bm && typeof bm === "object") {
+              settings.boardMap = { ...settings.boardMap, ...bm };
+              saveSettings();
+              renderMapTab();
+            }
           }
-          okCount++;
-        } catch (e) {
-          console.error("Drive download error:", f, e);
-          errCount++;
         }
+        renderPlayFolderChips();
+        renderSoundsTab();
+        renderRecentGrid();
+        const msg = `✅ Preneseno vse iz Drive: ${files.length} datotek (${totalSounds} zvokov)!`;
+        setDriveStatus(msg);
+        toast(msg);
+      } catch (err) {
+        setDriveStatus(`⚠️ Napaka prenosa: ${err.message}`);
+        toast("⚠️ Drive prenos ni uspel");
       }
-
-      renderPlayFolderChips();
-      renderSoundsTab();
       if (btn) btn.disabled = false;
-      const msg = errCount === 0
-        ? `✅ Prenesenih ${okCount} paketov iz Google Drive!`
-        : `⚠️ Prenesenih ${okCount}, napak ${errCount} (preveri, da je datoteka javna: "Kdorkoli s povezavo").`;
-      if (st) st.textContent = msg;
-      toast(msg);
     }
 
-    async function checkQrZipParam() {
-      const raw = new URLSearchParams(location.search).get("zip");
-      if (!raw) return;
-      const driveId = !raw.startsWith("http") ? raw : extractDriveFileId(raw);
-      const url = driveId ? driveDirectUrl(driveId) : raw;
-      try {
-        toast("⏳ Nalagam zvoke iz QR kode...");
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const blob = await res.blob();
-        await importZipFile(new File([blob], "Pikado_QR.zip", { type: "application/zip" }));
-      } catch (e) {
-        toast("⚠️ Samodejni prenos ZIP ni uspel (CORS/mreža)");
+    async function uploadCheckedToDrive() {
+      const built = await buildCheckedZip();
+      if (!built) return alert("Obkljukaj vsaj eno mapo s posnetki za nalaganje.");
+
+      await loadDriveScriptUrlFromCloud();
+      const scriptUrl = (settings.driveScriptUrl || "").trim();
+      if (!scriptUrl) {
+        // Fallback: prenesi ZIP na telefon + odpri Drive mapo
+        await exportCheckedFoldersZip();
+        window.open(DRIVE_FOLDER_URL, "_blank", "noopener");
+        document.getElementById("driveSetupDetails").open = true;
+        setDriveStatus("ℹ️ ZIP je prenesen na telefon, odprl sem Drive mapo — povleci ga noter. (Za 1-klik nalaganje nastavi Drive most spodaj.)");
+        return;
       }
+
+      const btn = document.getElementById("driveUpBtn");
+      if (btn) btn.disabled = true;
+      setDriveStatus(`⬆️ Nalagam ${built.name} v Google Drive...`);
+      try {
+        const b64 = await blobToBase64(built.blob);
+        // text/plain prepreči CORS OPTIONS preflight pri Google Apps Script!
+        const res = await fetch(scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ name: built.name, mime: "application/zip", base64: b64, replace: true })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Napaka nalaganja");
+        const msg = `✅ Naloženo v Drive: ${data.name} (${built.totalSounds} zvokov)!`;
+        setDriveStatus(msg);
+        toast(msg);
+      } catch (err) {
+        setDriveStatus(`⚠️ Nalaganje ni uspelo: ${err.message}`);
+        toast("⚠️ Drive nalaganje ni uspelo");
+      }
+      if (btn) btn.disabled = false;
     }
 
     // =====================================================
-    // POVEZAVA: FIREBASE SSE + POLLING FALLBACK + LOCAL WS
+    // FIREBASE SSE + POLLING FALLBACK + LOCAL WS
     // =====================================================
     function stopTransports() {
       if (firebaseReconnectTimer) { clearTimeout(firebaseReconnectTimer); firebaseReconnectTimer = null; }
@@ -1888,48 +2130,27 @@
       if (localWsTimer) { clearTimeout(localWsTimer); localWsTimer = null; }
       if (localWs) { localWs.onclose = null; localWs.close(); localWs = null; }
     }
-
     function handleCloudData(data) {
       if (!data || typeof data !== "object") return;
       const hit = data.hit !== undefined ? String(data.hit).trim() : null;
       const ts = data.ts !== undefined ? Number(data.ts) : null;
       const n = data.n !== undefined ? Number(data.n) : null;
       if (!hit) return;
-
-      if (isInitialCloudSync) {
-        isInitialCloudSync = false;
-        lastSeenTs = ts;
-        lastSeenN = n;
-        renderDiag();
-        return;
-      }
-      // Deduplikacija: če imamo števec `n`, uporabimo `n`+`ts`; sicer samo `ts`
-      const sameN = (n !== null && lastSeenN !== null && n === lastSeenN);
-      const sameTs = (ts !== null && ts === lastSeenTs);
-      if ((n !== null && sameN && sameTs) || (n === null && sameTs)) return;
-
-      lastSeenTs = ts;
-      lastSeenN = n;
-      playHit(hit, { latencyMs: lastPingMs });
+      if (isInitialCloudSync) { isInitialCloudSync = false; lastSeenTs = ts; lastSeenN = n; renderDiag(); return; }
+      if ((n !== null && lastSeenN !== null && n === lastSeenN && ts === lastSeenTs) || (n === null && ts !== null && ts === lastSeenTs)) return;
+      lastSeenTs = ts; lastSeenN = n;
+      onHit(hit);
     }
-
     function applySseEvent(parsed) {
       if (!parsed || typeof parsed !== "object") return;
       const p = parsed.path || "/";
       if (p === "/") {
-        if (parsed.data && typeof parsed.data === "object") {
-          cloudData = { ...cloudData, ...parsed.data };
-          handleCloudData(cloudData);
-        }
+        if (parsed.data && typeof parsed.data === "object") { cloudData = { ...cloudData, ...parsed.data }; handleCloudData(cloudData); }
       } else {
         const k = p.replace(/^\/+/, "");
-        if (k === "hit" || k === "ts" || k === "n") {
-          cloudData[k] = parsed.data;
-          handleCloudData(cloudData);
-        }
+        if (k === "hit" || k === "ts" || k === "n") { cloudData[k] = parsed.data; handleCloudData(cloudData); }
       }
     }
-
     function startPolling(url, devId) {
       if (firebasePollTimer) return;
       firebasePollTimer = setInterval(async () => {
@@ -1940,29 +2161,17 @@
           if (!r.ok) return;
           lastPingMs = Math.round(performance.now() - t0);
           const d = await r.json();
-          if (d && typeof d === "object") {
-            cloudData = d;
-            handleCloudData(cloudData);
-            setConn("ok", `Oblak (${devId}) • poll`);
-          }
+          if (d && typeof d === "object") { cloudData = d; handleCloudData(cloudData); setConn("ok", `Oblak (${devId}) • poll`); }
         } catch (_) {}
       }, 1000);
     }
-
     function connectCloud(devId) {
       stopTransports();
       document.getElementById("mixedWarn").style.display = "none";
-      const base = FIREBASE_DB.replace(/\/+$/, "");
-      const url = `${base}/pikado/${encodeURIComponent(devId)}.json`;
-      isInitialCloudSync = true;
-      cloudData = {};
+      const url = `${FIREBASE_DB.replace(/\/+$/, "")}/pikado/${encodeURIComponent(devId)}.json`;
+      isInitialCloudSync = true; cloudData = {};
       setConn("warn", `Povezujem (${devId})...`);
-
-      if (typeof EventSource === "undefined") {
-        startPolling(url, devId);
-        return;
-      }
-
+      if (typeof EventSource === "undefined") { startPolling(url, devId); return; }
       firebaseEs = new EventSource(url);
       firebaseEs.addEventListener("put", (e) => { try { applySseEvent(JSON.parse(e.data)); } catch (_) {} });
       firebaseEs.addEventListener("patch", (e) => { try { applySseEvent(JSON.parse(e.data)); } catch (_) {} });
@@ -1975,55 +2184,32 @@
         setConn("warn", "Obnavljam SSE...");
         startPolling(url, devId);
         if (firebaseEs) { firebaseEs.close(); firebaseEs = null; }
-        firebaseReconnectTimer = setTimeout(() => {
-          if (settings.mode === "cloud") connectCloud(devId);
-        }, 3500);
+        firebaseReconnectTimer = setTimeout(() => { if (settings.mode === "cloud") connectCloud(devId); }, 3500);
       };
     }
-
     function connectLocal() {
       stopTransports();
       const warn = document.getElementById("mixedWarn");
-      if (location.protocol === "https:") {
-        warn.style.display = "block";
-        setConn("err", "Odpri http://192.168.4.1");
-        return;
-      }
+      if (location.protocol === "https:") { warn.style.display = "block"; setConn("err", "Odpri http://192.168.4.1"); return; }
       warn.style.display = "none";
       const host = location.protocol === "http:" && location.hostname ? location.hostname : "192.168.4.1";
       setConn("warn", `Local (${host})...`);
       try {
         localWs = new WebSocket(`ws://${host}:81/`);
-        localWs.onopen = () => setConn("local", `Local • <5 ms`);
-        localWs.onmessage = (e) => playHit(String(e.data || "").trim(), { latencyMs: 5 });
+        localWs.onopen = () => setConn("local", "Local • <5 ms");
+        localWs.onmessage = (e) => onHit(String(e.data || "").trim());
         localWs.onerror = () => setConn("err", "Local ni dosegljiv");
-        localWs.onclose = () => {
-          if (settings.mode === "local") {
-            setConn("warn", "Obnavljam Local...");
-            localWsTimer = setTimeout(connectLocal, 1200);
-          }
-        };
-      } catch (_) {
-        setConn("err", "Local napaka");
-      }
+        localWs.onclose = () => { if (settings.mode === "local") { setConn("warn", "Obnavljam Local..."); localWsTimer = setTimeout(connectLocal, 1200); } };
+      } catch (_) { setConn("err", "Local napaka"); }
     }
-
-    function reconnectNow() {
-      if (settings.mode === "local") connectLocal();
-      else connectCloud(settings.deviceId || "TARA_01");
-    }
-
+    function reconnectNow() { settings.mode === "local" ? connectLocal() : connectCloud(settings.deviceId || "TARA_01"); }
     function onSettingsChange() {
       settings.mode = document.getElementById("modeSelect").value;
       settings.deviceId = document.getElementById("deviceIdInput").value.trim() || "TARA_01";
-      saveSettings();
-      updateShareLink();
-      reconnectNow();
+      saveSettings(); updateShareLink(); reconnectNow();
     }
-
     async function pingFirebase(silent = false) {
-      const base = FIREBASE_DB.replace(/\/+$/, "");
-      const url = `${base}/pikado/${encodeURIComponent(settings.deviceId || "TARA_01")}/ts.json`;
+      const url = `${FIREBASE_DB.replace(/\/+$/, "")}/pikado/${encodeURIComponent(settings.deviceId || "TARA_01")}/ts.json`;
       try {
         const t0 = performance.now();
         const r = await fetch(url, { cache: "no-store" });
@@ -2031,132 +2217,74 @@
         if (!r.ok) throw new Error("HTTP " + r.status);
         lastPingMs = dt;
         if (firebaseEs && settings.mode === "cloud") setConn("ok", `Oblak • ${dt} ms`);
-        if (!silent) toast(`📡 Firebase ping: ${dt} ms`);
-      } catch (e) {
-        if (!silent) toast(`⚠️ Ping napaka: ${e.message}`);
-      }
+        if (!silent) toast(`📡 Ping: ${dt} ms`);
+      } catch (e) { if (!silent) toast(`⚠️ Ping: ${e.message}`); }
       renderDiag();
     }
 
-    // =====================================================
-    // QR POVEZAVA & DIAGNOSTIKA
-    // =====================================================
+    // QR & DIAGNOSTIKA
     function buildShareUrl() {
-      const base = location.protocol.startsWith("http")
-        ? location.origin + location.pathname
-        : "https://pegantitrobec-sketch.github.io/pikado-pro/";
-      const params = new URLSearchParams();
-      params.set("id", settings.deviceId || "TARA_01");
-      const zip = document.getElementById("qrZipInput").value.trim();
-      if (zip) params.set("zip", zip);
-      return `${base}?${params.toString()}`;
+      const base = location.protocol.startsWith("http") ? location.origin + location.pathname : "https://pegantitrobec-sketch.github.io/pikado-pro/";
+      return `${base}?id=${encodeURIComponent(settings.deviceId || "TARA_01")}`;
     }
-
     function updateShareLink() {
       const url = buildShareUrl();
       document.getElementById("shareUrlBox").textContent = url;
-      const qrWrap = document.getElementById("qrWrap");
-      if (qrWrap.style.display !== "none") {
-        document.getElementById("qrImg").src =
-          "https://api.qrserver.com/v1/create-qr-code/?size=340x340&margin=10&data=" + encodeURIComponent(url);
+      if (document.getElementById("qrWrap").style.display !== "none") {
+        document.getElementById("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=340x340&margin=10&data=" + encodeURIComponent(url);
       }
     }
-
-    function toggleQrPreview() {
-      const w = document.getElementById("qrWrap");
-      w.style.display = w.style.display === "none" ? "block" : "none";
-      updateShareLink();
-    }
-
-    async function copyShareUrl() {
-      const url = buildShareUrl();
-      try {
-        await navigator.clipboard.writeText(url);
-        toast("📋 Povezava kopirana!");
-      } catch (_) {
-        prompt("Kopiraj povezavo:", url);
-      }
-    }
-
+    function toggleQrPreview() { const w = document.getElementById("qrWrap"); w.style.display = w.style.display === "none" ? "block" : "none"; updateShareLink(); }
+    async function copyShareUrl() { try { await navigator.clipboard.writeText(buildShareUrl()); toast("📋 Kopirano!"); } catch (_) { prompt("Kopiraj:", buildShareUrl()); } }
     async function testMicPermission() {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        toast("⚠️ getUserMedia ni na voljo");
-        return;
-      }
-      try {
-        const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-        s.getTracks().forEach(t => t.stop());
-        toast("✅ Mikrofon dela brez težav!");
-      } catch (e) {
-        toast(`⚠️ Mikrofon: ${e.name || e.message}`);
-      }
+      try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); toast("✅ Mikrofon dela!"); }
+      catch (e) { toast(`⚠️ Mikrofon: ${e.name || e.message}`); }
       renderDiag();
     }
-
     function renderDiag() {
       const g = document.getElementById("diagGrid");
       if (!g) return;
-      const rows = [
-        ["Protokol", location.protocol + " (secure: " + window.isSecureContext + ")"],
-        ["Povezava", transportState],
-        ["Firebase ping", lastPingMs !== null ? lastPingMs + " ms" : "—"],
-        ["Zadnji hit / ts / n", `${lastHitKey || "—"} / ${lastSeenTs ?? "—"} / ${lastSeenN ?? "—"}`],
-        ["Web Audio", audioCtx ? audioCtx.state : "ni zagnan"],
-        ["getUserMedia", navigator.mediaDevices?.getUserMedia ? "DA" : "NE"],
-        ["MediaRecorder", typeof MediaRecorder !== "undefined" ? "DA" : "NE"],
-        ["In-app browser", isLikelyInAppBrowser() ? "DA (lahko blokira mic!)" : "NE"]
-      ];
       g.innerHTML = "";
-      for (const [k, v] of rows) {
-        const b = document.createElement("b");
-        b.textContent = k;
-        const s = document.createElement("span");
-        s.textContent = v;
-        g.appendChild(b);
-        g.appendChild(s);
+      for (const [k, v] of [
+        ["Protokol", `${location.protocol} (secure: ${window.isSecureContext})`],
+        ["Povezava", transportState],
+        ["Ping", lastPingMs !== null ? lastPingMs + " ms" : "—"],
+        ["Zadnji hit / n", `${lastPinKey || "—"} (${lastPinKey ? displayTarget(lastPinKey) : "—"}) / ${lastSeenN ?? "—"}`],
+        ["Nastavljena polja", Object.keys(settings.boardMap || {}).length],
+        ["Drive most", settings.driveScriptUrl ? "Nastavljen ✅" : "Ni nastavljen"],
+        ["In-app browser", isLikelyInAppBrowser() ? "DA (blokira mic!)" : "NE"]
+      ]) {
+        const b = document.createElement("b"); b.textContent = k;
+        const s = document.createElement("span"); s.textContent = v;
+        g.appendChild(b); g.appendChild(s);
       }
     }
 
-    // =====================================================
-    // ZAGON APLIKACIJE
-    // =====================================================
+    // ZAGON
     (function init() {
       const params = new URLSearchParams(location.search);
       if (params.get("id")) settings.deviceId = params.get("id");
       if (params.get("mode") === "local") settings.mode = "local";
-      else if (params.get("mode") === "cloud") settings.mode = "cloud";
-
       document.getElementById("modeSelect").value = settings.mode;
       document.getElementById("deviceIdInput").value = settings.deviceId;
       document.getElementById("volSlider").value = settings.volume;
       document.getElementById("volText").textContent = Math.round(settings.volume * 100) + "%";
-      document.getElementById("muteBtn").textContent = settings.muted ? "🔇" : "🔊";
       document.getElementById("overlapBtn").textContent = settings.overlap ? "🎶" : "✂️";
-      if (settings.overlap) {
-        document.getElementById("overlapHint").innerHTML = "Način: <b>Prekrivanje zvokov</b> (več zvokov hkrati).";
-      }
+      document.getElementById("driveScriptUrlInput").value = settings.driveScriptUrl || "";
+      updateMuteUI();
+      if (isLikelyInAppBrowser()) document.getElementById("webviewWarn").style.display = "block";
+      if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./sw.js").catch(() => {});
 
-      if (isLikelyInAppBrowser()) {
-        document.getElementById("webviewWarn").style.display = "block";
-      }
-      if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
-        document.getElementById("micEnvHint").innerHTML =
-          "⚠️ Na <b>http://</b> brskalnik blokira mikrofon. Za snemanje brez opozoril odpri <b>https://pegantitrobec-sketch.github.io/pikado-pro/</b>.";
-      }
-
-      // Service Worker za hitro nalaganje (PWA)
-      if ("serviceWorker" in navigator && location.protocol === "https:") {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      }
-
+      setPlayMode(settings.playMode || "free");
+      renderRecentGrid();
+      renderMapTab();
+      renderGame();
       loadDB().then(() => {
-        checkQrZipParam();
-        loadSharedDriveFiles();
+        loadBoardMapFromCloud();
+        loadDriveScriptUrlFromCloud();
         updateShareLink();
         renderDiag();
       });
-
-      // TAKOJ poveži na tarčo (brez klikanja!)
       reconnectNow();
     })();
   </script>
